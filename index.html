@@ -121,6 +121,8 @@ td select{min-height:40px;border:1.5px solid var(--line);border-radius:10px;back
 .days{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .dh{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;background:var(--soft);border-radius:12px;padding:8px 10px}.dh b{color:var(--ink);padding-bottom:12px}
 .br{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-bottom:10px}
+.staff{text-align:center;margin:40px 0 0;font-size:14px}.staff a{color:var(--mute)}
+.login{max-width:380px;margin:40px auto;display:grid;gap:16px}
 .empty{padding:30px;text-align:center;color:var(--mute);background:var(--card);border:1.5px dashed var(--line);border-radius:16px}
 .hide{display:none!important}
 .scroll{overflow-x:auto}
@@ -140,18 +142,19 @@ td select{min-height:40px;border:1.5px solid var(--line);border-radius:10px;back
 </header>
 <main id="app"><p class="wrap">…</p></main>
 
+<script src="config.js"></script>
 <script>
 {
 const T={
-ar:{book:"احجز طاولة",admin:"لوحة التحكم",title:"احجز طاولتك بثوانٍ",intro:"اختر الفرع والتاريخ وعدد الضيوف، وبنأكد لك الحجز مباشرة.",branch:"الفرع",date:"التاريخ",guests:"عدد الضيوف",time:"الوقت",details:"بياناتك",name:"الاسم",phone:"رقم الجوال",seating:"الجلسة",notes:"ملاحظات",submit:"تأكيد الحجز",yourBooking:"حجزك",noTime:"اختر وقتاً",mine:"حجوزاتي",none:"ما عندك حجوزات قادمة.",cancel:"إلغاء",done:"تم استلام حجزك! رقم الحجز",fill:"أكمل الاسم ورقم الجوال واختر وقتاً.",full:"لا توجد أوقات متاحة لهذا اليوم.",
+ar:{pin:"الرمز السري",login:"دخول",logout:"خروج",staff:"دخول الموظفين",badPin:"الرمز غير صحيح",neterr:"تعذّر الاتصال، حاول مرة ثانية.",sending:"جاري الإرسال…",book:"احجز طاولة",admin:"لوحة التحكم",title:"احجز طاولتك بثوانٍ",intro:"اختر الفرع والتاريخ وعدد الضيوف، وبنأكد لك الحجز مباشرة.",branch:"الفرع",date:"التاريخ",guests:"عدد الضيوف",time:"الوقت",details:"بياناتك",name:"الاسم",phone:"رقم الجوال",seating:"الجلسة",notes:"ملاحظات",submit:"تأكيد الحجز",yourBooking:"حجزك",noTime:"اختر وقتاً",mine:"حجوزاتي",none:"ما عندك حجوزات قادمة.",cancel:"إلغاء",done:"تم استلام حجزك! رقم الحجز",fill:"أكمل الاسم ورقم الجوال واختر وقتاً.",full:"لا توجد أوقات متاحة لهذا اليوم.",
 seat:{indoor:"جلسات داخلية",outdoor:"جلسات خارجية"},
 st:{pending:"بانتظار التأكيد",confirmed:"مؤكد",seated:"حاضر",done:"مكتمل",noshow:"لم يحضر",cancelled:"ملغي"},
-today:"اليوم",kToday:"حجوزات اليوم",kGuests:"ضيوف اليوم",kPending:"بانتظار التأكيد",kRate:"نسبة الإلغاء",load:"الطاولات المشغولة حسب الوقت",all:"الكل",search:"بحث بالاسم أو الجوال أو الرقم",code:"الرقم",status:"الحالة",settings:"الإعدادات",rest:"اسم المطعم",open:"يفتح",close:"يغلق",cap:"عدد الطاولات",dur:"مدة الجلسة (دقيقة)",per:"أشخاص لكل طاولة",add:"إضافة فرع",save:"حفظ الإعدادات",saved:"تم الحفظ",del:"حذف",nameAr:"الاسم عربي",nameEn:"الاسم إنجليزي",nameUr:"الاسم أردو",addr:"العنوان",offline:"وضع المعاينة: البيانات لا تُحفظ في هذا العرض.",loading:"جاري التحميل…",noAccess:"لوحة التحكم لمالك الصفحة والمحررين فقط.",of:"من",ppl:"ضيف",left:"متبقي",slot:"دقيقة لكل وقت"},
-en:{book:"Book a table",admin:"Dashboard",title:"Book your table in seconds",intro:"Pick a branch, date and party size — your booking is confirmed right away.",branch:"Branch",date:"Date",guests:"Guests",time:"Time",details:"Your details",name:"Name",phone:"Mobile number",seating:"Seating",notes:"Notes",submit:"Confirm booking",yourBooking:"Your booking",noTime:"Pick a time",mine:"My bookings",none:"You have no upcoming bookings.",cancel:"Cancel",done:"Booking received! Reference",fill:"Add your name and mobile, and pick a time.",full:"No times available for this day.",
+today:"اليوم",kToday:"حجوزات اليوم",kGuests:"ضيوف اليوم",kPending:"بانتظار التأكيد",kRate:"نسبة الإلغاء",load:"الطاولات المشغولة حسب الوقت",all:"الكل",search:"بحث بالاسم أو الجوال أو الرقم",code:"الرقم",status:"الحالة",settings:"الإعدادات",rest:"اسم المطعم",open:"يفتح",close:"يغلق",cap:"عدد الطاولات",dur:"مدة الجلسة (دقيقة)",per:"أشخاص لكل طاولة",add:"إضافة فرع",save:"حفظ الإعدادات",saved:"تم الحفظ",del:"حذف",nameAr:"الاسم عربي",nameEn:"الاسم إنجليزي",nameUr:"الاسم أردو",addr:"العنوان",offline:"وضع المعاينة: الصفحة غير مربوطة بـ Google Sheets، والحجوزات لا تُحفظ.",loading:"جاري التحميل…",noAccess:"لوحة التحكم لمالك الصفحة والمحررين فقط.",of:"من",ppl:"ضيف",left:"متبقي",slot:"دقيقة لكل وقت"},
+en:{pin:"PIN",login:"Sign in",logout:"Sign out",staff:"Staff sign-in",badPin:"Wrong PIN",neterr:"Could not connect. Please try again.",sending:"Sending…",book:"Book a table",admin:"Dashboard",title:"Book your table in seconds",intro:"Pick a branch, date and party size — your booking is confirmed right away.",branch:"Branch",date:"Date",guests:"Guests",time:"Time",details:"Your details",name:"Name",phone:"Mobile number",seating:"Seating",notes:"Notes",submit:"Confirm booking",yourBooking:"Your booking",noTime:"Pick a time",mine:"My bookings",none:"You have no upcoming bookings.",cancel:"Cancel",done:"Booking received! Reference",fill:"Add your name and mobile, and pick a time.",full:"No times available for this day.",
 seat:{indoor:"Indoor seating",outdoor:"Outdoor seating"},
 st:{pending:"Pending",confirmed:"Confirmed",seated:"Seated",done:"Completed",noshow:"No-show",cancelled:"Cancelled"},
-today:"Today",kToday:"Bookings today",kGuests:"Guests today",kPending:"Pending",kRate:"Cancellation rate",load:"Tables in use by time",all:"All",search:"Search name, mobile or reference",code:"Ref",status:"Status",settings:"Settings",rest:"Restaurant name",open:"Opens",close:"Closes",cap:"Tables",dur:"Table time (min)",per:"Guests per table",add:"Add branch",save:"Save settings",saved:"Saved",del:"Delete",nameAr:"Arabic name",nameEn:"English name",nameUr:"Urdu name",addr:"Address",offline:"Preview mode: data is not saved in this view.",loading:"Loading…",noAccess:"The dashboard is for the page owner and editors only.",of:"of",ppl:"guests",left:"left",slot:"min per slot"},
-ur:{book:"میز بک کریں",admin:"ڈیش بورڈ",title:"چند سیکنڈ میں اپنی میز بک کریں",intro:"برانچ، تاریخ اور مہمانوں کی تعداد منتخب کریں، بکنگ فوراً ہو جائے گی۔",branch:"برانچ",date:"تاریخ",guests:"مہمان",time:"وقت",details:"آپ کی معلومات",name:"نام",phone:"موبائل نمبر",seating:"نشست",notes:"نوٹس",submit:"بکنگ کی تصدیق کریں",yourBooking:"آپ کی بکنگ",noTime:"وقت منتخب کریں",mine:"میری بکنگز",none:"آپ کی کوئی آنے والی بکنگ نہیں۔",cancel:"منسوخ",done:"بکنگ موصول ہو گئی! نمبر",fill:"نام اور موبائل نمبر لکھیں اور وقت منتخب کریں۔",full:"اس دن کوئی وقت دستیاب نہیں۔",
+today:"Today",kToday:"Bookings today",kGuests:"Guests today",kPending:"Pending",kRate:"Cancellation rate",load:"Tables in use by time",all:"All",search:"Search name, mobile or reference",code:"Ref",status:"Status",settings:"Settings",rest:"Restaurant name",open:"Opens",close:"Closes",cap:"Tables",dur:"Table time (min)",per:"Guests per table",add:"Add branch",save:"Save settings",saved:"Saved",del:"Delete",nameAr:"Arabic name",nameEn:"English name",nameUr:"Urdu name",addr:"Address",offline:"Preview mode: not connected to Google Sheets, bookings are not saved.",loading:"Loading…",noAccess:"The dashboard is for the page owner and editors only.",of:"of",ppl:"guests",left:"left",slot:"min per slot"},
+ur:{pin:"خفیہ کوڈ",login:"داخل ہوں",logout:"باہر نکلیں",staff:"عملے کا داخلہ",badPin:"غلط کوڈ",neterr:"رابطہ نہیں ہو سکا، دوبارہ کوشش کریں۔",sending:"بھیجا جا رہا ہے…",book:"میز بک کریں",admin:"ڈیش بورڈ",title:"چند سیکنڈ میں اپنی میز بک کریں",intro:"برانچ، تاریخ اور مہمانوں کی تعداد منتخب کریں، بکنگ فوراً ہو جائے گی۔",branch:"برانچ",date:"تاریخ",guests:"مہمان",time:"وقت",details:"آپ کی معلومات",name:"نام",phone:"موبائل نمبر",seating:"نشست",notes:"نوٹس",submit:"بکنگ کی تصدیق کریں",yourBooking:"آپ کی بکنگ",noTime:"وقت منتخب کریں",mine:"میری بکنگز",none:"آپ کی کوئی آنے والی بکنگ نہیں۔",cancel:"منسوخ",done:"بکنگ موصول ہو گئی! نمبر",fill:"نام اور موبائل نمبر لکھیں اور وقت منتخب کریں۔",full:"اس دن کوئی وقت دستیاب نہیں۔",
 seat:{indoor:"اندرونی نشست",outdoor:"بیرونی نشست"},
 st:{pending:"زیرِ التوا",confirmed:"تصدیق شدہ",seated:"حاضر",done:"مکمل",noshow:"نہیں آئے",cancelled:"منسوخ"},
 today:"آج",kToday:"آج کی بکنگز",kGuests:"آج کے مہمان",kPending:"زیرِ التوا",kRate:"منسوخی کی شرح",load:"وقت کے لحاظ سے مصروف میزیں",all:"سب",search:"نام، موبائل یا نمبر سے تلاش",code:"نمبر",status:"حالت",settings:"ترتیبات",rest:"ریسٹورنٹ کا نام",open:"کھلتا ہے",close:"بند ہوتا ہے",cap:"میزوں کی تعداد",dur:"نشست کا وقت (منٹ)",per:"فی میز افراد",add:"برانچ شامل کریں",save:"ترتیبات محفوظ کریں",saved:"محفوظ ہو گیا",del:"حذف",nameAr:"عربی نام",nameEn:"انگریزی نام",nameUr:"اردو نام",addr:"پتہ",offline:"پیش نظارہ: اس منظر میں ڈیٹا محفوظ نہیں ہوتا۔",loading:"لوڈ ہو رہا ہے…",noAccess:"ڈیش بورڈ صرف مالک اور ایڈیٹرز کے لیے ہے۔",of:"میں سے",ppl:"مہمان",left:"باقی",slot:"منٹ فی وقت"}};
@@ -162,7 +165,8 @@ const DEF={name:{ar:"شاهان",en:"Shahan",ur:"شاہان"},step:30,dur:90,per
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s), app=$("#app");
 let lang="ar";try{lang=localStorage.getItem("rsv-lang")||"ar"}catch(e){}
-let cfg=DEF,db=null,uid=null,admin=false,ready=false,offline=false;
+const API=String(window.SHAHAN_API||"").trim();
+let cfg=DEF,admin=false,ready=false,offline=!API;
 let mine=[],all=[],slots={};
 const S={branch:null,date:null,guests:2,time:null,seat:"indoor",name:"",phone:"",notes:"",msg:"",done:null};
 const A={date:null,branch:"all",status:"all",q:"",msg:""};
@@ -189,7 +193,7 @@ function shell(){
  $("#rname").alt=cfg.name[lang]||cfg.name.en;document.title=(cfg.name[lang]||"")+" — "+t("book");
  for(const b of document.querySelectorAll("#langs button"))b.setAttribute("aria-pressed",b.dataset.l===lang);
  const v=view();
- $("#views").innerHTML=`<button data-v="book" aria-pressed="${v==="book"}">${t("book")}</button>`+(admin||offline?`<button data-v="dashboard" aria-pressed="${v==="admin"}">${t("admin")}</button>`:"");
+ $("#views").innerHTML=`<button data-v="book" aria-pressed="${v==="book"}">${t("book")}</button>`+(admin||offline||v==="admin"?`<button data-v="dashboard" aria-pressed="${v==="admin"}">${t("admin")}</button>`:"");
 }
 function render(){if($("#nm"))keep();shell();view()==="admin"?renderAdmin():renderBook()}
 
@@ -200,6 +204,7 @@ function renderBook(){
  const br=B.find(b=>b.id===S.branch);if(br&&capOf(br,S.seat)<=0)S.seat=capOf(br,"indoor")>0?"indoor":"outdoor";
  const days=[...Array(21)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)});
  const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+ const sk=S.branch+"_"+S.date,loaded=sk in slots;if(br)loadAvail(S.branch,S.date);
  const ts=br?times(br,S.date).map(tm=>{let m=toM(tm);if(m<toM(hrs(br,S.date).open))m+=1440;const past=S.date===todayS()&&m<nowM+30;const free=capOf(br,S.seat)-used(br,S.date,tm,S.seat);return{tm,dis:past||free<need(S.guests)}}):[];
  if(S.time&&!ts.find(x=>x.tm===S.time&&!x.dis))S.time=null;
  const up=mine.filter(b=>b.status!=="cancelled"&&b.date>=todayS()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -211,39 +216,50 @@ function renderBook(){
   <div class="step"><div class="lbl"><i>2</i>${t("date")}</div><div class="row" id="days">${days.map((d,i)=>{const x=pd(d);return`<button type="button" class="card day" data-d="${d}" aria-pressed="${d===S.date}"><small>${i?x.toLocaleDateString(LOC[lang],{weekday:"short"}):t("today")}</small><b>${x.getDate()}</b><small>${x.toLocaleDateString(LOC[lang],{month:"short"})}</small></button>`}).join("")}</div></div>
   <div class="step"><div class="lbl"><i>3</i>${t("guests")}</div><div class="stepper"><button type="button" data-g="-1" aria-label="-">−</button><output>${S.guests}</output><button type="button" data-g="1" aria-label="+">+</button></div></div>
   <div class="step"><div class="lbl"><i>4</i>${t("seating")}</div><div class="chips">${Object.entries(t("seat")).filter(([k])=>br&&capOf(br,k)>0).map(([k,v])=>`<button type="button" class="chip seatc" data-seat="${k}" aria-pressed="${k===S.seat}">${v}</button>`).join("")}</div></div>
-  <div class="step"><div class="lbl"><i>5</i>${t("time")}</div>${ts.some(x=>!x.dis)?`<div class="chips">${ts.map(x=>`<button type="button" class="chip" data-t="${x.tm}" ${x.dis?"disabled":""} aria-pressed="${x.tm===S.time}">${fmtT(x.tm)}</button>`).join("")}</div>`:`<div class="empty">${t("full")}</div>`}</div>
+  <div class="step"><div class="lbl"><i>5</i>${t("time")}</div>${!loaded?`<div class="empty">${t("loading")}</div>`:ts.some(x=>!x.dis)?`<div class="chips">${ts.map(x=>`<button type="button" class="chip" data-t="${x.tm}" ${x.dis?"disabled":""} aria-pressed="${x.tm===S.time}">${fmtT(x.tm)}</button>`).join("")}</div>`:`<div class="empty">${t("full")}</div>`}</div>
   <div class="step"><div class="lbl"><i>6</i>${t("details")}</div><div class="fields">
    <label class="f">${t("name")}<input id="nm" autocomplete="name" value="${esc(S.name)}" required></label>
    <label class="f">${t("phone")}<input id="ph" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" placeholder="05x xxx xxxx" value="${esc(S.phone)}" required></label>
    <label class="f full">${t("notes")}<textarea id="nt">${esc(S.notes)}</textarea></label></div>
    ${S.msg?`<div class="msg">${esc(S.msg)}</div>`:""}
-   <p><button class="btn" id="go">${t("submit")}</button></p></div>
+   <p><button class="btn" id="go"${S.busy?" disabled":""}>${S.busy?t("sending"):t("submit")}</button></p></div>
  </form>
  <aside><div class="ticket"><div class="arch"><svg viewBox="0 -8 300 158" aria-hidden="true"><circle cx="150" cy="-3" r="2.6" fill="#76A9B7"/><path d="M150 3l5 8-5 8-5-8z" fill="#76A9B7"/><path d="M0 150V110C0 70 100 50 150 22c50 28 150 48 150 88v40z" fill="#F7F4EE"/><path d="M7 151V112C7 76 104 58 150 31c46 27 143 45 143 81v39" fill="none" stroke="#76A9B7" stroke-width="1.6"/></svg><div class="in-a">${S.done?`<h3>${t("done")}</h3><div class="big">${esc(S.done.code)}<small>${esc(bname(S.done.branch))} · ${fmtD(S.done.date)} · ${fmtT(S.done.time)}</small></div><div class="dv"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0l6 6-6 6-6-6z" fill="currentColor"/></svg></div><button class="btn ghost" id="again">${t("book")}</button>`:
  `<h3>${t("yourBooking")}</h3><div class="big">${S.time?fmtT(S.time):"—"}<small>${S.time?"":t("noTime")}</small></div><div class="dv"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0l6 6-6 6-6-6z" fill="currentColor"/></svg></div>
  <dl class="tk"><dt>${t("branch")}</dt><dd>${esc(br?bname(br.id):"—")}</dd><dt>${t("date")}</dt><dd>${fmtD(S.date)}</dd><dt>${t("guests")}</dt><dd>${S.guests}</dd><dt>${t("seating")}</dt><dd>${t("seat")[S.seat]||"—"}</dd></dl>`}</div></div></div>
- <div style="margin-top:28px"><h2>${t("mine")}</h2><div class="list">${up.length?up.map(b=>`<div class="bk"><div><div class="t">${fmtT(b.time)}</div><small>${fmtD(b.date)} · ${esc(bname(b.branch))} · ${b.guests} ${t("ppl")}</small></div><span class="pill s-${b.status}">${t("st")[b.status]}</span><button class="btn ghost sm" data-cx="${esc(b.id)}">${t("cancel")}</button></div>`).join(""):`<div class="empty">${t("none")}</div>`}</div></div></aside></div></div>`;
+ <div style="margin-top:28px"><h2>${t("mine")}</h2><div class="list">${up.length?up.map(b=>`<div class="bk"><div><div class="t">${fmtT(b.time)}</div><small>${fmtD(b.date)} · ${esc(bname(b.branch))} · ${b.guests} ${t("ppl")}</small></div><span class="pill s-${b.status}">${t("st")[b.status]}</span><button class="btn ghost sm" data-cx="${esc(b.code)}">${t("cancel")}</button></div>`).join(""):`<div class="empty">${t("none")}</div>`}</div></div></aside></div>
+ <p class="staff"><a href="#dashboard">${t("staff")}</a></p></div>`;
  $("#days [aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function keep(){S.name=$("#nm")?.value??S.name;S.phone=$("#ph")?.value??S.phone;S.notes=$("#nt")?.value??S.notes}
-async function bumpSlot(br,d,tm,n,se){const k=br+"_"+d,key=(se||"indoor")+"@"+tm;const cur={...(slots[k]||{})};cur[key]=Math.max(0,(cur[key]||0)+n);slots[k]=cur;if(db)try{await db.doc("slots/"+k).set({tb:cur})}catch(e){}}
-async function saveMine(list){mine=list;if(db&&uid)await db.doc("bookings/"+uid).set({items:list})}
+let pin="";try{pin=sessionStorage.getItem("shahan-pin")||""}catch(e){}
+const store={get(){try{return JSON.parse(localStorage.getItem("shahan-mine")||"[]")}catch(e){return[]}},set(v){try{localStorage.setItem("shahan-mine",JSON.stringify(v.slice(-30)))}catch(e){}}};
+async function get(p){if(!API)return mock.get(p);const r=await fetch(API+"?"+new URLSearchParams(p));return r.json()}
+async function post(b){if(!API)return mock.post(b);const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)});return r.json()}
+const availAt={};
+async function loadAvail(br,d,force){const k=br+"_"+d;if(!force&&availAt[k]&&Date.now()-availAt[k]<30000)return;availAt[k]=Date.now();
+ try{const r=await get({a:"avail",branch:br,date:d});if(r.ok){const was=JSON.stringify(slots[k]);slots[k]=r.tb||{};if(was!==JSON.stringify(slots[k])&&view()==="book")render()}}catch(e){delete availAt[k]}}
 async function submit(){
  keep();S.msg="";
  if(!S.name.trim()||S.phone.replace(/\D/g,"").length<8||!S.time){S.msg=t("fill");return render()}
- const code="R"+Date.now().toString(36).slice(-5).toUpperCase();
- const b={id:code,code,branch:S.branch,date:S.date,time:S.time,guests:S.guests,name:S.name.trim().slice(0,80),phone:S.phone.trim().slice(0,24),seat:S.seat,notes:S.notes.trim().slice(0,400),status:"pending",created:Date.now()};
- try{if(db){const k="slots/"+S.branch+"_"+S.date;const s=await db.doc(k).get();slots[S.branch+"_"+S.date]=s.exists?{...(s.data().tb||{})}:{}}
-  const br=cfg.branches.find(x=>x.id===S.branch);if(br&&capOf(br,S.seat)-used(br,S.date,S.time,S.seat)<need(S.guests)){S.time=null;S.msg=t("full");return render()}
-  await saveMine([...mine,b]);await bumpSlot(b.branch,b.date,b.time,need(b.guests),b.seat);if(offline)all=[...all,{...b,uid:"local"}];
-  S.done=b;S.time=null;S.notes="";render()}catch(e){S.msg=String(e.message||e);render()}
-}
-async function cancelMine(id){const b=mine.find(x=>x.id===id);if(!b)return;await saveMine(mine.map(x=>x.id===id?{...x,status:"cancelled"}:x));await bumpSlot(b.branch,b.date,b.time,-need(b.guests),b.seat);if(offline){all=all.map(x=>x.id===id?{...x,status:"cancelled"}:x)}render()}
+ S.busy=true;render();
+ try{const r=await post({a:"book",branch:S.branch,date:S.date,time:S.time,seat:S.seat,guests:S.guests,name:S.name.trim(),phone:S.phone.trim(),notes:S.notes.trim()});
+  if(r.ok){mine=[...mine,r.booking];store.set(mine);S.done=r.booking;S.time=null;S.notes=""}
+  else{S.msg=r.err==="full"||r.err==="past"||r.err==="time"?t("full"):r.err==="fill"?t("fill"):t("neterr");if(r.err!=="fill")S.time=null}
+ }catch(e){S.msg=t("neterr")}
+ S.busy=false;await loadAvail(S.branch,S.date,true);render()}
+async function cancelMine(code){const b=mine.find(x=>x.code===code);if(!b)return;
+ try{const r=await post({a:"cancel",code,token:b.token});if(r.ok||r.err==="notfound"){mine=mine.map(x=>x.code===code?{...x,status:"cancelled"}:x);store.set(mine)}else S.msg=t("neterr")}catch(e){S.msg=t("neterr")}
+ await loadAvail(b.branch,b.date,true);render()}
+async function loadAdmin(){A.loaded=A.date;try{const r=await get({a:"admin",pin,date:A.date});if(r.ok){all=r.rows||[];admin=true}else if(r.err==="pin"){logout(t("badPin"));return}else A.msg=t("neterr")}catch(e){A.msg=t("neterr")}if(view()==="admin")render()}
+async function login(p){A.msg="";try{const r=await post({a:"login",pin:p});if(r.ok){pin=p;try{sessionStorage.setItem("shahan-pin",p)}catch(e){}A.loaded=null;admin=true}else A.msg=t("badPin")}catch(e){A.msg=t("neterr")}render()}
+function logout(msg){pin="";admin=false;all=[];A.loaded=null;A.msg=typeof msg==="string"?msg:"";try{sessionStorage.removeItem("shahan-pin")}catch(e){}render()}
 
 /* ---------- dashboard ---------- */
 function renderAdmin(){
- if(!admin&&!offline){app.innerHTML=`<div class="wrap"><div class="empty">${ready?t("noAccess"):t("loading")}</div></div>`;return}
  if(!A.date)A.date=todayS();
+ if(!offline&&!pin){app.innerHTML=`<div class="wrap"><form id="lf" class="login"><h1>${t("staff")}</h1><label class="f">${t("pin")}<input id="pn" type="password" inputmode="numeric" autocomplete="current-password" required></label>${A.msg?`<div class="msg">${esc(A.msg)}</div>`:""}<button class="btn">${t("login")}</button></form></div>`;setTimeout(()=>$("#pn")?.focus());return}
+ if(A.loaded!==A.date){loadAdmin();app.innerHTML=`<div class="wrap"><div class="empty">${t("loading")}</div></div>`;return}
  const day=all.filter(b=>b.date===A.date&&(A.branch==="all"||b.branch===A.branch));
  const live=day.filter(b=>b.status!=="cancelled");
  const q=A.q.trim().toLowerCase();
@@ -255,12 +271,12 @@ function renderAdmin(){
  const allDay=all.filter(b=>b.date===A.date);const rate=allDay.length?Math.round(allDay.filter(b=>b.status==="cancelled").length/allDay.length*100):0;
  const stOpt=cur=>Object.entries(t("st")).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${v}</option>`).join("");
  app.innerHTML=`<div class="wrap">${offline?`<div class="msg">${t("offline")}</div>`:""}
- <h1>${t("admin")}</h1><p class="sub">${fmtD(A.date)}${A.branch!=="all"?" · "+esc(bname(A.branch)):""}</p>
+ <div style="display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap"><h1>${t("admin")}</h1>${offline?"":`<button class="btn ghost sm" id="logout">${t("logout")}</button>`}</div><p class="sub">${fmtD(A.date)}${A.branch!=="all"?" · "+esc(bname(A.branch)):""}</p>
  <div class="filters"><input class="in" type="date" id="ad" value="${A.date}"><select class="in" id="ab"><option value="all">${t("all")}</option>${cfg.branches.map(b=>`<option value="${esc(b.id)}"${b.id===A.branch?" selected":""}>${esc(bname(b.id))}</option>`).join("")}</select><select class="in" id="as"><option value="all">${t("all")}</option>${stOpt(A.status)}</select><input class="in" id="aq" type="search" placeholder="${t("search")}" value="${esc(A.q)}"></div>
  <div class="kpis"><div class="kpi"><b>${live.length}</b><span>${t("kToday")}</span></div><div class="kpi"><b>${live.reduce((s,b)=>s+b.guests,0)}</b><span>${t("kGuests")}</span></div><div class="kpi"><b>${day.filter(b=>b.status==="pending").length}</b><span>${t("kPending")}</span></div><div class="kpi"><b>${rate}%</b><span>${t("kRate")}</span></div></div>
  <h2>${t("load")}</h2><div class="bars">${load.length?load.map(x=>`<div class="bar"><span>${fmtT(x.tm)}</span><div class="tr"><div class="fl${x.n/capT>.8?" hi":""}" style="width:${Math.min(100,x.n/capT*100)}%"></div></div><span>${x.n} ${t("of")} ${capT}</span></div><div class="split">${t("seat").indoor} ${x.i} · ${t("seat").outdoor} ${x.o}</div>`).join(""):`<div class="empty">${t("none")}</div>`}</div>
  <div class="scroll"><table class="stack"><thead><tr><th>${t("time")}</th><th>${t("code")}</th><th>${t("name")}</th><th>${t("phone")}</th><th>${t("guests")}</th><th>${t("branch")}</th><th>${t("notes")}</th><th>${t("status")}</th></tr></thead><tbody>
- ${rows.map(b=>`<tr><td class="ltr"><b>${fmtT(b.time)}</b></td><td class="ltr">${esc(b.code)}</td><td>${esc(b.name)}</td><td class="ltr">${esc(b.phone)}</td><td>${b.guests}</td><td>${esc(bname(b.branch))}</td><td>${[t("seat")[b.seat]||"",esc(b.notes)].filter(Boolean).join(" · ")}</td><td><select data-st="${esc(b.uid)}|${esc(b.id)}" class="s-${b.status}">${stOpt(b.status)}</select></td></tr>`).join("")}
+ ${rows.map(b=>`<tr><td class="ltr"><b>${fmtT(b.time)}</b></td><td class="ltr">${esc(b.code)}</td><td>${esc(b.name)}</td><td class="ltr">${esc(b.phone)}</td><td>${b.guests}</td><td>${esc(bname(b.branch))}</td><td>${[t("seat")[b.seat]||"",esc(b.notes)].filter(Boolean).join(" · ")}</td><td><select data-st="${esc(b.code)}" class="s-${b.status}">${stOpt(b.status)}</select></td></tr>`).join("")}
  </tbody></table>${rows.length?"":`<div class="empty">${t("none")}</div>`}</div>
  <h2 style="margin-top:40px">${t("settings")}</h2>
  <div class="fields" style="margin-bottom:14px">${["ar","en","ur"].map(l=>`<label class="f">${t("rest")} (${l})<input data-rn="${l}" value="${esc(cfg.name[l]||"")}"></label>`).join("")}<label class="f">${t("slot")}<select id="stp">${[15,30,60].map(n=>`<option${+cfg.step===n?" selected":""}>${n}</option>`).join("")}</select></label><label class="f">${t("dur")}<select id="dur">${[60,90,120,150,180].map(n=>`<option${(+cfg.dur||90)===n?" selected":""}>${n}</option>`).join("")}</select></label></div>
@@ -269,11 +285,7 @@ function renderAdmin(){
 }
 function readCfg(){const c={name:{},step:+($("#stp")?.value||30),dur:+($("#dur")?.value||90),branches:[]};for(const i of document.querySelectorAll("[data-rn]"))c.name[i.dataset.rn]=i.value.trim().slice(0,60);
  for(const r of document.querySelectorAll(".br")){const o=cfg.branches[+r.dataset.i]||{};const g=k=>r.querySelector(`[data-k=${k}]`).value;c.branches.push({id:o.id||"b"+Date.now().toString(36)+r.dataset.i,name:{ar:g("ar"),en:g("en"),ur:g("ur")},addr:{ar:g("aar"),en:g("aen"),ur:g("aur")},hours:[0,1,2,3,4,5,6].map(d=>({open:g("o"+d)||"13:00",close:g("c"+d)||"00:00"})),open:g("o0")||"13:00",close:g("c0")||"00:00",cap:{indoor:Math.max(0,+g("capi")||0),outdoor:Math.max(0,+g("capo")||0)}})}return c}
-async function setStatus(key,st){const[u,id]=key.split("|");const b=all.find(x=>x.uid===u&&x.id===id);if(!b)return;const was=b.status;
- if(db&&!offline){const s=await db.doc("bookings/"+u).get();const items=(s.exists?s.data().items||[]:[]).map(x=>x.id===id?{...x,status:st}:x);await db.doc("bookings/"+u).set({items})}
- else{all=all.map(x=>x.id===id?{...x,status:st}:x);mine=mine.map(x=>x.id===id?{...x,status:st}:x)}
- if(was!=="cancelled"&&st==="cancelled")await bumpSlot(b.branch,b.date,b.time,-need(b.guests),b.seat);
- if(was==="cancelled"&&st!=="cancelled")await bumpSlot(b.branch,b.date,b.time,need(b.guests),b.seat);render()}
+async function setStatus(code,st){A.msg="";try{const r=await post({a:"status",pin,code,status:st});if(!r.ok){if(r.err==="pin")logout();else A.msg=t("neterr")}else all=all.map(x=>x.code===code?{...x,status:st}:x)}catch(e){A.msg=t("neterr")}render()}
 
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;
@@ -288,27 +300,44 @@ document.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)r
  if(x.id==="again"){S.done=null;return render()}
  if(x.dataset.del){cfg={...readCfg()};cfg.branches.splice(+x.dataset.del,1);return render()}
  if(x.id==="addb"){cfg=readCfg();cfg.branches.push({id:"b"+Date.now().toString(36),name:{ar:"",en:"",ur:""},addr:{ar:"",en:"",ur:""},open:"13:00",close:"00:00",cap:{indoor:20,outdoor:10},hours:[0,1,2,3,4,5,6].map(()=>({open:"13:00",close:"00:00"}))});return render()}
- if(x.id==="savec"){const c=readCfg();cfg=c;A.msg="";(db&&!offline?db.doc("config/main").set(c):Promise.resolve()).then(()=>{A.msg=t("saved");render()},er=>{A.msg=String(er.message||er);render()})}
+ if(x.id==="savec"){const c=readCfg();cfg=c;A.msg="";post({a:"config",pin,cfg:c}).then(r=>{if(r.ok)A.msg=t("saved");else if(r.err==="pin")logout();else A.msg=t("neterr");render()},()=>{A.msg=t("neterr");render()})}
+ if(x.id==="logout"){logout();return}
 });
-document.addEventListener("submit",e=>{e.preventDefault();submit()});
+document.addEventListener("submit",e=>{e.preventDefault();e.target.id==="lf"?login($("#pn").value):submit()});
 document.addEventListener("change",e=>{const x=e.target;
  if(x.dataset.st)return setStatus(x.dataset.st,x.value).catch(er=>{A.msg=String(er.message||er);render()});
- if(x.id==="ad"){A.date=x.value||todayS();render()}if(x.id==="ab"){A.branch=x.value;render()}if(x.id==="as"){A.status=x.value;render()}});
+ if(x.id==="ad"){A.date=x.value||todayS();A.loaded=null;render()}if(x.id==="ab"){A.branch=x.value;render()}if(x.id==="as"){A.status=x.value;render()}});
 let qt;document.addEventListener("input",e=>{if(e.target.id==="aq"){clearTimeout(qt);qt=setTimeout(()=>{A.q=e.target.value;render();const i=$("#aq");i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)}});
 addEventListener("hashchange",render);
-render();
 
 /* ---------- data ---------- */
-const timer=setTimeout(()=>{if(!ready){offline=true;ready=true;render()}},10000);
+/* Without config.js's SHAHAN_API the page runs on this in-memory stand-in for the Apps Script backend (same rules, nothing saved). */
+function MOCK(){const rows=[];let C=DEF;const D=()=>+C.dur||90;
+ return{async get(p){
+  if(p.a==="config")return{ok:true,cfg:C};
+  if(p.a==="avail"){const tb={};rows.filter(r=>r.branch===p.branch&&r.date===p.date&&r.status!=="cancelled").forEach(r=>{const k=r.seat+"@"+r.time;tb[k]=(tb[k]||0)+1});return{ok:true,tb}}
+  if(p.a==="mine"){const w=Object.fromEntries(String(p.codes||"").split(",").map(x=>x.split(":")));return{ok:true,items:rows.filter(r=>w[r.code]===r.token)}}
+  if(p.a==="admin")return{ok:true,rows:rows.filter(r=>r.date===p.date).map(r=>({...r,token:undefined}))};
+  return{ok:false,err:"action"}},
+ async post(q){
+  if(q.a==="login")return{ok:true};
+  if(q.a==="config"){C=q.cfg;return{ok:true}}
+  if(q.a==="status"){const r=rows.find(x=>x.code===q.code);if(r)r.status=q.status;return{ok:!!r}}
+  if(q.a==="cancel"){const r=rows.find(x=>x.code===q.code&&x.token===q.token);if(r)r.status="cancelled";return{ok:!!r,err:r?"":"notfound"}}
+  if(q.a==="book"){const b=C.branches.find(x=>x.id===q.branch);if(!b)return{ok:false,err:"branch"};if(!times(b,q.date).includes(q.time))return{ok:false,err:"time"};
+   const x=mAbs(b,q.date,q.time);const u=rows.filter(r=>r.branch===b.id&&r.date===q.date&&r.seat===q.seat&&r.status!=="cancelled"&&Math.abs(mAbs(b,q.date,r.time)-x)<D()).length;
+   if(u>=capOf(b,q.seat))return{ok:false,err:"full"};
+   const bk={code:"S"+Math.random().toString(36).slice(2,7).toUpperCase(),token:Math.random().toString(36).slice(2),branch:b.id,date:q.date,time:q.time,seat:q.seat,guests:q.guests,status:"pending"};
+   rows.push({...bk,name:q.name,phone:q.phone,notes:q.notes});return{ok:true,booking:bk}}
+  return{ok:false,err:"action"}}}}
+const mock=MOCK();
+const norm=d=>({name:{...DEF.name,...(d.name||{})},step:d.step||30,dur:d.dur||90,branches:(d.branches||[]).map(b=>({...b,name:{...b.name},addr:{...(b.addr||{})},cap:b.cap&&typeof b.cap==="object"?{...b.cap}:b.cap,hours:b.hours?b.hours.map(h=>({...h})):undefined}))});
 (async()=>{
- const user=await window.claude?.use?.("user").catch(()=>null);db=await window.claude?.use?.("db").catch(()=>null);
- if(!db||!user){clearTimeout(timer);offline=true;ready=true;return render()}
- uid=await user.id();admin=!!(await user.canEdit().catch(()=>false));
- db.doc("config/main").onSnapshot(s=>{if(s.exists){const d=s.data();cfg={name:{...DEF.name,...d.name},step:d.step||30,dur:d.dur||90,per:d.per||6,branches:(d.branches||[]).map(b=>({...b,name:{...b.name},addr:{...(b.addr||{})},cap:b.cap&&typeof b.cap==="object"?{...b.cap}:b.cap,hours:b.hours?b.hours.map(h=>({...h})):undefined}))}}clearTimeout(timer);ready=true;if(!document.activeElement?.closest?.(".br,.fields"))render()},()=>{clearTimeout(timer);ready=true;render()});
- db.doc("bookings/"+uid).onSnapshot(s=>{mine=s.exists?[...(s.data().items||[])]:[];if(view()==="book")render()},()=>{});
- db.collection("slots").onSnapshot(s=>{slots={};for(const d of s.docs)slots[d.id]={...(d.data().tb||{})};if(view()==="book")render()},()=>{});
- if(admin)db.collection("bookings").onSnapshot(s=>{all=s.docs.flatMap(d=>(d.data().items||[]).map(b=>({...b,uid:d.id})));if(view()==="admin")render()},()=>{});
- render();
+ mine=store.get();
+ try{const r=await get({a:"config"});if(r.ok&&r.cfg)cfg=norm(r.cfg)}catch(e){}
+ ready=true;render();
+ if(mine.length)try{const r=await get({a:"mine",codes:mine.map(m=>m.code+":"+m.token).join(",")});if(r.ok){const st=Object.fromEntries(r.items.map(i=>[i.code,i.status]));mine=mine.filter(m=>st[m.code]).map(m=>({...m,status:st[m.code]}));store.set(mine);if(view()==="book")render()}}catch(e){}
+ setInterval(()=>{if(document.hidden)return;if(view()==="admin"&&(pin||offline)&&!document.activeElement?.closest?.(".br,.fields,.filters"))loadAdmin();else if(view()==="book"&&S.branch)loadAvail(S.branch,S.date,true)},60000);
 })();
 }
 </script>
