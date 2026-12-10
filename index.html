@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حجوزات شاهان</title>
+<meta name="claude:search" content="A restaurant table reservation system with a guest booking page and a staff dashboard. Guests pick a branch, date, party size and time slot, then manage their own bookings; staff see daily bookings, tables in use per time slot, change statuses and edit branches and hours. Styled as a Persian restaurant with a pointed arch summary card, navy tiled pattern and cream ground, in Arabic, English and Urdu, like an online table-booking app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Montserrat:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Shahan, a Persian restaurant — calm, hospitable, refined; few colours and lots of cream air.
+   IDEA: the Persian arch from the brand book; the booking becomes a cream arch set in a navy tiled wall.
+   PICTURE: the live booking arch beside the form; the dashboard's guest-load bars per time slot.
+   COLOUR and TYPE: cream #F7F4EE ground, navy #173540, sky #76A9B7, turquoise #357486, gold #C6A15B; Tajawal for Arabic, Montserrat (stand-in for Gotham) for English and numbers, Noto Nastaliq for Urdu.
+   LAYOUT: navy patterned hero band, then form column + arch ticket; one column under 860px; steps run from the right. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F7F4EE,#0e2229);--card:light-dark(#ffffff,#15303a);--soft:light-dark(#eef3f4,#173540);--line:light-dark(#dfe6e8,#28474f);
+--ink:light-dark(#173540,#F7F4EE);--body:light-dark(#3E4F55,#C9DADF);--mute:light-dark(#5F6F74,#9fb6bd);
+--pri:light-dark(#173540,#76A9B7);--onpri:light-dark(#F7F4EE,#0e2229);--sel:light-dark(#e3eef1,#1d3d48);
+--sky:#76A9B7;--tq:light-dark(#357486,#8cc3d1);--gold:#C6A15B;--navy:#173540;--cream:#F7F4EE;
+--ok:light-dark(#2f7a5a,#6fd0a6);--warn:light-dark(#9a6b17,#e3be78);--bad:light-dark(#a2343f,#ff8a94);
+--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%2376A9B7' stroke-width='1.2'%3E%3Crect x='20' y='20' width='24' height='24'/%3E%3Crect x='20' y='20' width='24' height='24' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3Cpath d='M32 15V0M32 49v15M15 32H0M49 32h15M0 0l15 15M64 0 49 15M0 64l15-15M64 64 49 49'/%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:17px/1.65 "Tajawal",system-ui,sans-serif;overflow-x:clip}
+html[lang=en] body{font-family:"Montserrat",system-ui,sans-serif;font-size:16px}
+html[lang=ur] body{font-family:"Noto Nastaliq Urdu","Tajawal",sans-serif;line-height:2.1;font-size:16px}
+.num,.ltr,.chip,.big,.kpi b,.day b,output,input[type=tel],input[type=date],input[type=time],input[type=number]{font-family:"Montserrat",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{color:var(--ink)}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:10px max(4vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand img{height:46px;width:auto;display:block}
+.lg-c{display:none!important}
+:root[data-theme=dark] .lg-n{display:none!important}:root[data-theme=dark] .lg-c{display:block!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-n{display:none!important}:root:not([data-theme=light]) .lg-c{display:block!important}}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:4px;gap:2px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:999px;min-height:40px;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--pri);color:var(--onpri)}
+.hero{border-bottom:3px solid var(--sky);background:var(--navy) var(--pat);background-blend-mode:normal;position:relative;color:var(--cream);padding:clamp(28px,5vw,56px) max(4vw,16px)}
+.hero::before{content:"";position:absolute;inset:0;background:#173540;opacity:.84}
+.hero>*{position:relative;max-width:1240px;margin-inline:auto}
+.hero h1{color:var(--cream)}.hero .sub{color:#C9DADF;margin-bottom:0}
+.hero .orn{display:flex;align-items:center;gap:10px;color:var(--sky);margin-bottom:12px;font-weight:500;font-size:15px}
+.hero .orn::after{content:"";height:1px;width:60px;background:var(--sky);opacity:.6}
+.wrap{max-width:1240px;margin:auto;padding:clamp(24px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.1;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h2{font-size:21px;margin:0 0 12px;font-weight:700}
+.sub{color:var(--mute);margin:0 0 28px;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(20px,4vw,56px);align-items:start}
+.step{margin-bottom:32px}
+.lbl{font-weight:700;color:var(--ink);margin-bottom:12px;display:flex;gap:10px;align-items:center;font-size:18px}
+.lbl i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--cream);display:grid;place-items:center;font-size:13px;font-family:"Montserrat",sans-serif;font-weight:600}
+.row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.card{flex:none;scroll-snap-align:start;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;text-align:start;min-width:200px;transition:border-color .2s,background .2s}
+.card:hover{border-color:var(--sky)}
+.card[aria-pressed=true]{border-color:var(--tq);background:var(--sel);box-shadow:inset 0 0 0 1px var(--tq)}
+.card b{display:block;font-size:17px;color:var(--ink)}.card small{color:var(--mute)}
+.day{min-width:76px;text-align:center;padding:10px 8px}
+.day b{font-size:24px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:46px;padding:8px 16px;font-weight:600;font-size:15px;white-space:nowrap;direction:ltr}
+.chip:hover:not(:disabled){border-color:var(--sky)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.seatc{direction:inherit;flex:1 1 150px}
+.chip:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.stepper button{width:50px;height:50px;border:0;background:var(--soft);font-size:22px;color:var(--ink)}
+.stepper output{width:64px;text-align:center;font-size:20px;font-weight:700;color:var(--ink)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields .full{grid-column:1/-1}
+label.f{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+.f input,.f select,.f textarea,.in{width:100%;font-size:16px;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 12px}
+.f input:focus,.f select:focus,.f textarea:focus,.in:focus{border-color:var(--tq);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sky) 30%,transparent)}
+.f textarea{min-height:84px;resize:vertical}
+.btn{border:0;border-radius:12px;min-height:52px;padding:12px 26px;font-weight:700;background:var(--pri);color:var(--onpri);font-size:17px}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.5}
+.ticket{position:sticky;top:90px;background:var(--navy) var(--pat);padding:22px 22px 26px;overflow:hidden}
+.ticket::before{content:"";position:absolute;inset:0;background:#173540;opacity:.84}
+.arch{position:relative;color:var(--navy)}
+.arch>svg{display:block;width:100%;height:auto}
+.arch .in-a{background:var(--cream);margin-top:-1px;padding:4px 24px 26px;box-shadow:inset 1.5px 0 0 var(--sky),inset -1.5px 0 0 var(--sky),inset 0 -1.5px 0 var(--sky);border:6px solid var(--cream);border-top:0}
+.ticket h3{margin:0 0 6px;font-size:15px;color:var(--tq);font-weight:700;text-align:center}
+.tk{display:grid;grid-template-columns:auto 1fr;gap:10px 16px}
+.tk dt{color:#5F6F74;font-size:15px}.tk dd{margin:0;font-weight:700;text-align:end;color:var(--navy)}
+.dv{display:flex;align-items:center;gap:8px;margin:18px 0;color:var(--sky)}
+.dv::before,.dv::after{content:"";flex:1;height:1px;background:currentColor;opacity:.7}
+.big{font-size:44px;font-weight:700;line-height:1;direction:ltr;text-align:center;color:var(--navy)}
+.big small{display:block;font-size:14px;font-weight:500;color:#5F6F74;margin-top:10px;font-family:"Tajawal",sans-serif;direction:rtl}
+html[lang=en] .big small{direction:ltr}
+.ticket .btn.ghost{background:var(--navy);color:var(--cream);width:100%}
+.msg{padding:12px 16px;border-radius:12px;background:var(--sel);color:var(--ink);border-inline-start:4px solid var(--gold);font-weight:600;margin:12px 0}
+.list{display:grid;gap:10px}
+.bk{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px}
+.bk .t{font-weight:700;color:var(--ink);direction:ltr;unicode-bidi:isolate}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--soft);white-space:nowrap}
+.s-pending{color:var(--warn)}.s-confirmed,.s-seated,.s-done{color:var(--ok)}.s-cancelled,.s-noshow{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 28px}
+.kpi{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px}
+.kpi:first-child{background:var(--navy);border-color:var(--navy)}.kpi:first-child b{color:var(--cream)}.kpi:first-child span{color:#C9DADF}
+.kpi b{display:block;font-size:clamp(28px,4vw,38px);line-height:1.1;color:var(--ink);font-weight:600}.kpi span{color:var(--mute);font-size:15px}
+.bars{display:grid;gap:7px;margin:8px 0 28px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:22px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar .fl{height:100%;background:var(--sky);border-radius:6px}
+.split{font-size:13px;color:var(--mute);margin:-2px 0 6px;padding-inline-start:82px}
+.bar .fl.hi{background:var(--gold)}
+.bar span:first-child{direction:ltr;text-align:center;font-family:"Montserrat",sans-serif;color:var(--ink)}
+.bar span:last-child{text-align:end;color:var(--mute);white-space:nowrap;font-family:"Montserrat",sans-serif}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.filters>*{flex:1 1 160px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:16px;overflow:hidden}
+th{text-align:start;color:var(--cream);background:var(--navy);font-weight:500;font-size:14px;padding:12px 10px}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle;color:var(--ink)}
+td select{min-height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:4px 8px;font-weight:700}
+.ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.days{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.dh{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;background:var(--soft);border-radius:12px;padding:8px 10px}.dh b{color:var(--ink);padding-bottom:12px}
+.br{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-bottom:10px}
+.empty{padding:30px;text-align:center;color:var(--mute);background:var(--card);border:1.5px dashed var(--line);border-radius:16px}
+.hide{display:none!important}
+.scroll{overflow-x:auto}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.ticket,.bk{animation:pop .35s ease-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.ticket{position:relative;top:0;max-width:440px;margin-inline:auto}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.br{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.brand img{height:38px}.fields{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img class="lg-n" src="img/logo-navy.png" alt="شاهان" id="rname"><img class="lg-c" src="img/logo-cream.png" alt=""></div>
+  <nav class="seg" id="views"></nav>
+  <div class="seg" id="langs"><button data-l="ar">ع</button><button data-l="en">EN</button><button data-l="ur">اردو</button></div>
+</header>
+<main id="app"><p class="wrap">…</p></main>
+
+<script>
+{
+const T={
+ar:{book:"احجز طاولة",admin:"لوحة التحكم",title:"احجز طاولتك بثوانٍ",intro:"اختر الفرع والتاريخ وعدد الضيوف، وبنأكد لك الحجز مباشرة.",branch:"الفرع",date:"التاريخ",guests:"عدد الضيوف",time:"الوقت",details:"بياناتك",name:"الاسم",phone:"رقم الجوال",seating:"الجلسة",notes:"ملاحظات",submit:"تأكيد الحجز",yourBooking:"حجزك",noTime:"اختر وقتاً",mine:"حجوزاتي",none:"ما عندك حجوزات قادمة.",cancel:"إلغاء",done:"تم استلام حجزك! رقم الحجز",fill:"أكمل الاسم ورقم الجوال واختر وقتاً.",full:"لا توجد أوقات متاحة لهذا اليوم.",
+seat:{indoor:"جلسات داخلية",outdoor:"جلسات خارجية"},
+st:{pending:"بانتظار التأكيد",confirmed:"مؤكد",seated:"حاضر",done:"مكتمل",noshow:"لم يحضر",cancelled:"ملغي"},
+today:"اليوم",kToday:"حجوزات اليوم",kGuests:"ضيوف اليوم",kPending:"بانتظار التأكيد",kRate:"نسبة الإلغاء",load:"الطاولات المشغولة حسب الوقت",all:"الكل",search:"بحث بالاسم أو الجوال أو الرقم",code:"الرقم",status:"الحالة",settings:"الإعدادات",rest:"اسم المطعم",open:"يفتح",close:"يغلق",cap:"عدد الطاولات",dur:"مدة الجلسة (دقيقة)",per:"أشخاص لكل طاولة",add:"إضافة فرع",save:"حفظ الإعدادات",saved:"تم الحفظ",del:"حذف",nameAr:"الاسم عربي",nameEn:"الاسم إنجليزي",nameUr:"الاسم أردو",addr:"العنوان",offline:"وضع المعاينة: البيانات لا تُحفظ في هذا العرض.",loading:"جاري التحميل…",noAccess:"لوحة التحكم لمالك الصفحة والمحررين فقط.",of:"من",ppl:"ضيف",left:"متبقي",slot:"دقيقة لكل وقت"},
+en:{book:"Book a table",admin:"Dashboard",title:"Book your table in seconds",intro:"Pick a branch, date and party size — your booking is confirmed right away.",branch:"Branch",date:"Date",guests:"Guests",time:"Time",details:"Your details",name:"Name",phone:"Mobile number",seating:"Seating",notes:"Notes",submit:"Confirm booking",yourBooking:"Your booking",noTime:"Pick a time",mine:"My bookings",none:"You have no upcoming bookings.",cancel:"Cancel",done:"Booking received! Reference",fill:"Add your name and mobile, and pick a time.",full:"No times available for this day.",
+seat:{indoor:"Indoor seating",outdoor:"Outdoor seating"},
+st:{pending:"Pending",confirmed:"Confirmed",seated:"Seated",done:"Completed",noshow:"No-show",cancelled:"Cancelled"},
+today:"Today",kToday:"Bookings today",kGuests:"Guests today",kPending:"Pending",kRate:"Cancellation rate",load:"Tables in use by time",all:"All",search:"Search name, mobile or reference",code:"Ref",status:"Status",settings:"Settings",rest:"Restaurant name",open:"Opens",close:"Closes",cap:"Tables",dur:"Table time (min)",per:"Guests per table",add:"Add branch",save:"Save settings",saved:"Saved",del:"Delete",nameAr:"Arabic name",nameEn:"English name",nameUr:"Urdu name",addr:"Address",offline:"Preview mode: data is not saved in this view.",loading:"Loading…",noAccess:"The dashboard is for the page owner and editors only.",of:"of",ppl:"guests",left:"left",slot:"min per slot"},
+ur:{book:"میز بک کریں",admin:"ڈیش بورڈ",title:"چند سیکنڈ میں اپنی میز بک کریں",intro:"برانچ، تاریخ اور مہمانوں کی تعداد منتخب کریں، بکنگ فوراً ہو جائے گی۔",branch:"برانچ",date:"تاریخ",guests:"مہمان",time:"وقت",details:"آپ کی معلومات",name:"نام",phone:"موبائل نمبر",seating:"نشست",notes:"نوٹس",submit:"بکنگ کی تصدیق کریں",yourBooking:"آپ کی بکنگ",noTime:"وقت منتخب کریں",mine:"میری بکنگز",none:"آپ کی کوئی آنے والی بکنگ نہیں۔",cancel:"منسوخ",done:"بکنگ موصول ہو گئی! نمبر",fill:"نام اور موبائل نمبر لکھیں اور وقت منتخب کریں۔",full:"اس دن کوئی وقت دستیاب نہیں۔",
+seat:{indoor:"اندرونی نشست",outdoor:"بیرونی نشست"},
+st:{pending:"زیرِ التوا",confirmed:"تصدیق شدہ",seated:"حاضر",done:"مکمل",noshow:"نہیں آئے",cancelled:"منسوخ"},
+today:"آج",kToday:"آج کی بکنگز",kGuests:"آج کے مہمان",kPending:"زیرِ التوا",kRate:"منسوخی کی شرح",load:"وقت کے لحاظ سے مصروف میزیں",all:"سب",search:"نام، موبائل یا نمبر سے تلاش",code:"نمبر",status:"حالت",settings:"ترتیبات",rest:"ریسٹورنٹ کا نام",open:"کھلتا ہے",close:"بند ہوتا ہے",cap:"میزوں کی تعداد",dur:"نشست کا وقت (منٹ)",per:"فی میز افراد",add:"برانچ شامل کریں",save:"ترتیبات محفوظ کریں",saved:"محفوظ ہو گیا",del:"حذف",nameAr:"عربی نام",nameEn:"انگریزی نام",nameUr:"اردو نام",addr:"پتہ",offline:"پیش نظارہ: اس منظر میں ڈیٹا محفوظ نہیں ہوتا۔",loading:"لوڈ ہو رہا ہے…",noAccess:"ڈیش بورڈ صرف مالک اور ایڈیٹرز کے لیے ہے۔",of:"میں سے",ppl:"مہمان",left:"باقی",slot:"منٹ فی وقت"}};
+const LOC={ar:"ar-SA-u-nu-latn-ca-gregory",en:"en-GB",ur:"ur-PK-u-nu-latn"};
+const DEF={name:{ar:"شاهان",en:"Shahan",ur:"شاہان"},step:30,dur:90,per:6,branches:[
+ {id:"b1",name:{ar:"الواحة سكوير",en:"Al Waha Square",ur:"الواحہ اسکوائر"},addr:{ar:"حي الواحة، شارع عثمان بن عفان",en:"Al Waha District, Othman Bin Affan St",ur:"حی الواحہ، شارع عثمان بن عفان"},open:"13:00",close:"00:00",cap:{indoor:20,outdoor:10},
+  hours:[0,1,2,3,4,5,6].map(d=>({open:"13:00",close:d>=4?"01:00":"00:00"}))}]};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s), app=$("#app");
+let lang="ar";try{lang=localStorage.getItem("rsv-lang")||"ar"}catch(e){}
+let cfg=DEF,db=null,uid=null,admin=false,ready=false,offline=false;
+let mine=[],all=[],slots={};
+const S={branch:null,date:null,guests:2,time:null,seat:"indoor",name:"",phone:"",notes:"",msg:"",done:null};
+const A={date:null,branch:"all",status:"all",q:"",msg:""};
+const t=k=>T[lang][k];
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const todayS=()=>ymd(new Date());
+const bname=id=>{const b=cfg.branches.find(x=>x.id===id);return b?(b.name[lang]||b.name.en||b.name.ar):id};
+const fmtT=hm=>{const[h,m]=hm.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(LOC[lang],{hour:"numeric",minute:"2-digit"})};
+const fmtD=s=>pd(s).toLocaleDateString(LOC[lang],{weekday:"short",day:"numeric",month:"short"});
+const toM=hm=>{const[h,m]=hm.split(":").map(Number);return h*60+m};
+const hrs=(b,d)=>{const h=b.hours?.[pd(d).getDay()];return h&&h.open?h:{open:b.open,close:b.close}};
+function times(b,d){const H=hrs(b,d);let o=toM(H.open),c=toM(H.close);if(c<=o)c+=1440;const out=[];for(let m=o;m<=c-60;m+=(+cfg.step||30))out.push(pad(Math.floor(m/60)%24)+":"+pad(m%60));return out}
+const need=()=>1;
+const mAbs=(b,d,tm)=>{let m=toM(tm);if(m<toM(hrs(b,d).open))m+=1440;return m};
+const capOf=(b,se)=>b.cap&&typeof b.cap==="object"?(+b.cap[se]||0):(se==="indoor"?+b.cap||0:0);
+const capAll=b=>capOf(b,"indoor")+capOf(b,"outdoor");
+const used=(b,d,tm,se)=>{const x=mAbs(b,d,tm),D=+cfg.dur||90;return Object.entries(slots[b.id+"_"+d]||{}).reduce((s,[k,n])=>{const[q,h]=k.split("@");return h&&q===se&&Math.abs(mAbs(b,d,h)-x)<D?s+n:s},0)};
+
+function view(){return location.hash==="#dashboard"?"admin":"book"}
+function shell(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";
+ $("#rname").alt=cfg.name[lang]||cfg.name.en;document.title=(cfg.name[lang]||"")+" — "+t("book");
+ for(const b of document.querySelectorAll("#langs button"))b.setAttribute("aria-pressed",b.dataset.l===lang);
+ const v=view();
+ $("#views").innerHTML=`<button data-v="book" aria-pressed="${v==="book"}">${t("book")}</button>`+(admin||offline?`<button data-v="dashboard" aria-pressed="${v==="admin"}">${t("admin")}</button>`:"");
+}
+function render(){if($("#nm"))keep();shell();view()==="admin"?renderAdmin():renderBook()}
+
+/* ---------- guest booking ---------- */
+function renderBook(){
+ const B=cfg.branches;if(!S.branch||!B.find(b=>b.id===S.branch))S.branch=B[0]?.id;
+ if(!S.date)S.date=todayS();
+ const br=B.find(b=>b.id===S.branch);if(br&&capOf(br,S.seat)<=0)S.seat=capOf(br,"indoor")>0?"indoor":"outdoor";
+ const days=[...Array(21)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)});
+ const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+ const ts=br?times(br,S.date).map(tm=>{let m=toM(tm);if(m<toM(hrs(br,S.date).open))m+=1440;const past=S.date===todayS()&&m<nowM+30;const free=capOf(br,S.seat)-used(br,S.date,tm,S.seat);return{tm,dis:past||free<need(S.guests)}}):[];
+ if(S.time&&!ts.find(x=>x.tm===S.time&&!x.dis))S.time=null;
+ const up=mine.filter(b=>b.status!=="cancelled"&&b.date>=todayS()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const opt=(o,cur)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${v}</option>`).join("");
+ app.innerHTML=`<section class="hero"><div><div class="orn">${esc(cfg.name[lang]||cfg.name.en)}</div><h1>${t("title")}</h1><p class="sub">${t("intro")}</p></div></section>
+ <div class="wrap">${offline?`<div class="msg">${t("offline")}</div>`:""}
+ <div class="grid"><form id="bf" novalidate>
+  <div class="step"><div class="lbl"><i>1</i>${t("branch")}</div><div class="row">${B.map(b=>`<button type="button" class="card" data-br="${esc(b.id)}" aria-pressed="${b.id===S.branch}"><b>${esc(b.name[lang]||b.name.en)}</b>${b.addr&&(b.addr[lang]||b.addr.ar)?`<small style="display:block">${esc(b.addr[lang]||b.addr.ar)}</small>`:""}<small><bdi>${fmtT(hrs(b,S.date).open)}</bdi> – <bdi>${fmtT(hrs(b,S.date).close)}</bdi></small></button>`).join("")}</div></div>
+  <div class="step"><div class="lbl"><i>2</i>${t("date")}</div><div class="row" id="days">${days.map((d,i)=>{const x=pd(d);return`<button type="button" class="card day" data-d="${d}" aria-pressed="${d===S.date}"><small>${i?x.toLocaleDateString(LOC[lang],{weekday:"short"}):t("today")}</small><b>${x.getDate()}</b><small>${x.toLocaleDateString(LOC[lang],{month:"short"})}</small></button>`}).join("")}</div></div>
+  <div class="step"><div class="lbl"><i>3</i>${t("guests")}</div><div class="stepper"><button type="button" data-g="-1" aria-label="-">−</button><output>${S.guests}</output><button type="button" data-g="1" aria-label="+">+</button></div></div>
+  <div class="step"><div class="lbl"><i>4</i>${t("seating")}</div><div class="chips">${Object.entries(t("seat")).filter(([k])=>br&&capOf(br,k)>0).map(([k,v])=>`<button type="button" class="chip seatc" data-seat="${k}" aria-pressed="${k===S.seat}">${v}</button>`).join("")}</div></div>
+  <div class="step"><div class="lbl"><i>5</i>${t("time")}</div>${ts.some(x=>!x.dis)?`<div class="chips">${ts.map(x=>`<button type="button" class="chip" data-t="${x.tm}" ${x.dis?"disabled":""} aria-pressed="${x.tm===S.time}">${fmtT(x.tm)}</button>`).join("")}</div>`:`<div class="empty">${t("full")}</div>`}</div>
+  <div class="step"><div class="lbl"><i>6</i>${t("details")}</div><div class="fields">
+   <label class="f">${t("name")}<input id="nm" autocomplete="name" value="${esc(S.name)}" required></label>
+   <label class="f">${t("phone")}<input id="ph" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" placeholder="05x xxx xxxx" value="${esc(S.phone)}" required></label>
+   <label class="f full">${t("notes")}<textarea id="nt">${esc(S.notes)}</textarea></label></div>
+   ${S.msg?`<div class="msg">${esc(S.msg)}</div>`:""}
+   <p><button class="btn" id="go">${t("submit")}</button></p></div>
+ </form>
+ <aside><div class="ticket"><div class="arch"><svg viewBox="0 -8 300 158" aria-hidden="true"><circle cx="150" cy="-3" r="2.6" fill="#76A9B7"/><path d="M150 3l5 8-5 8-5-8z" fill="#76A9B7"/><path d="M0 150V110C0 70 100 50 150 22c50 28 150 48 150 88v40z" fill="#F7F4EE"/><path d="M7 151V112C7 76 104 58 150 31c46 27 143 45 143 81v39" fill="none" stroke="#76A9B7" stroke-width="1.6"/></svg><div class="in-a">${S.done?`<h3>${t("done")}</h3><div class="big">${esc(S.done.code)}<small>${esc(bname(S.done.branch))} · ${fmtD(S.done.date)} · ${fmtT(S.done.time)}</small></div><div class="dv"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0l6 6-6 6-6-6z" fill="currentColor"/></svg></div><button class="btn ghost" id="again">${t("book")}</button>`:
+ `<h3>${t("yourBooking")}</h3><div class="big">${S.time?fmtT(S.time):"—"}<small>${S.time?"":t("noTime")}</small></div><div class="dv"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0l6 6-6 6-6-6z" fill="currentColor"/></svg></div>
+ <dl class="tk"><dt>${t("branch")}</dt><dd>${esc(br?bname(br.id):"—")}</dd><dt>${t("date")}</dt><dd>${fmtD(S.date)}</dd><dt>${t("guests")}</dt><dd>${S.guests}</dd><dt>${t("seating")}</dt><dd>${t("seat")[S.seat]||"—"}</dd></dl>`}</div></div></div>
+ <div style="margin-top:28px"><h2>${t("mine")}</h2><div class="list">${up.length?up.map(b=>`<div class="bk"><div><div class="t">${fmtT(b.time)}</div><small>${fmtD(b.date)} · ${esc(bname(b.branch))} · ${b.guests} ${t("ppl")}</small></div><span class="pill s-${b.status}">${t("st")[b.status]}</span><button class="btn ghost sm" data-cx="${esc(b.id)}">${t("cancel")}</button></div>`).join(""):`<div class="empty">${t("none")}</div>`}</div></div></aside></div></div>`;
+ $("#days [aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function keep(){S.name=$("#nm")?.value??S.name;S.phone=$("#ph")?.value??S.phone;S.notes=$("#nt")?.value??S.notes}
+async function bumpSlot(br,d,tm,n,se){const k=br+"_"+d,key=(se||"indoor")+"@"+tm;const cur={...(slots[k]||{})};cur[key]=Math.max(0,(cur[key]||0)+n);slots[k]=cur;if(db)try{await db.doc("slots/"+k).set({tb:cur})}catch(e){}}
+async function saveMine(list){mine=list;if(db&&uid)await db.doc("bookings/"+uid).set({items:list})}
+async function submit(){
+ keep();S.msg="";
+ if(!S.name.trim()||S.phone.replace(/\D/g,"").length<8||!S.time){S.msg=t("fill");return render()}
+ const code="R"+Date.now().toString(36).slice(-5).toUpperCase();
+ const b={id:code,code,branch:S.branch,date:S.date,time:S.time,guests:S.guests,name:S.name.trim().slice(0,80),phone:S.phone.trim().slice(0,24),seat:S.seat,notes:S.notes.trim().slice(0,400),status:"pending",created:Date.now()};
+ try{if(db){const k="slots/"+S.branch+"_"+S.date;const s=await db.doc(k).get();slots[S.branch+"_"+S.date]=s.exists?{...(s.data().tb||{})}:{}}
+  const br=cfg.branches.find(x=>x.id===S.branch);if(br&&capOf(br,S.seat)-used(br,S.date,S.time,S.seat)<need(S.guests)){S.time=null;S.msg=t("full");return render()}
+  await saveMine([...mine,b]);await bumpSlot(b.branch,b.date,b.time,need(b.guests),b.seat);if(offline)all=[...all,{...b,uid:"local"}];
+  S.done=b;S.time=null;S.notes="";render()}catch(e){S.msg=String(e.message||e);render()}
+}
+async function cancelMine(id){const b=mine.find(x=>x.id===id);if(!b)return;await saveMine(mine.map(x=>x.id===id?{...x,status:"cancelled"}:x));await bumpSlot(b.branch,b.date,b.time,-need(b.guests),b.seat);if(offline){all=all.map(x=>x.id===id?{...x,status:"cancelled"}:x)}render()}
+
+/* ---------- dashboard ---------- */
+function renderAdmin(){
+ if(!admin&&!offline){app.innerHTML=`<div class="wrap"><div class="empty">${ready?t("noAccess"):t("loading")}</div></div>`;return}
+ if(!A.date)A.date=todayS();
+ const day=all.filter(b=>b.date===A.date&&(A.branch==="all"||b.branch===A.branch));
+ const live=day.filter(b=>b.status!=="cancelled");
+ const q=A.q.trim().toLowerCase();
+ const rows=day.filter(b=>(A.status==="all"||b.status===A.status)&&(!q||[b.name,b.phone,b.code].join(" ").toLowerCase().includes(q))).sort((a,b)=>a.time.localeCompare(b.time));
+ const brs=A.branch==="all"?cfg.branches:cfg.branches.filter(b=>b.id===A.branch);
+ const capT=brs.reduce((s,b)=>s+capAll(b),0)||1;
+ const tset=[...new Set(brs.flatMap(b=>times(b,A.date)))];
+ const D=+cfg.dur||90;const load=tset.map(tm=>({tm,n:live.reduce((s,b)=>{const B=cfg.branches.find(x=>x.id===b.branch);return B&&brs.includes(B)&&(x=>x>=0&&x<D)(mAbs(B,A.date,tm)-mAbs(B,A.date,b.time))?{...s,n:s.n+need(b.guests),[b.seat==="outdoor"?"o":"i"]:s[b.seat==="outdoor"?"o":"i"]+need(b.guests)}:s},{n:0,i:0,o:0})})).map(x=>({tm:x.tm,...x.n})).filter(x=>x.n>0);
+ const allDay=all.filter(b=>b.date===A.date);const rate=allDay.length?Math.round(allDay.filter(b=>b.status==="cancelled").length/allDay.length*100):0;
+ const stOpt=cur=>Object.entries(t("st")).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${v}</option>`).join("");
+ app.innerHTML=`<div class="wrap">${offline?`<div class="msg">${t("offline")}</div>`:""}
+ <h1>${t("admin")}</h1><p class="sub">${fmtD(A.date)}${A.branch!=="all"?" · "+esc(bname(A.branch)):""}</p>
+ <div class="filters"><input class="in" type="date" id="ad" value="${A.date}"><select class="in" id="ab"><option value="all">${t("all")}</option>${cfg.branches.map(b=>`<option value="${esc(b.id)}"${b.id===A.branch?" selected":""}>${esc(bname(b.id))}</option>`).join("")}</select><select class="in" id="as"><option value="all">${t("all")}</option>${stOpt(A.status)}</select><input class="in" id="aq" type="search" placeholder="${t("search")}" value="${esc(A.q)}"></div>
+ <div class="kpis"><div class="kpi"><b>${live.length}</b><span>${t("kToday")}</span></div><div class="kpi"><b>${live.reduce((s,b)=>s+b.guests,0)}</b><span>${t("kGuests")}</span></div><div class="kpi"><b>${day.filter(b=>b.status==="pending").length}</b><span>${t("kPending")}</span></div><div class="kpi"><b>${rate}%</b><span>${t("kRate")}</span></div></div>
+ <h2>${t("load")}</h2><div class="bars">${load.length?load.map(x=>`<div class="bar"><span>${fmtT(x.tm)}</span><div class="tr"><div class="fl${x.n/capT>.8?" hi":""}" style="width:${Math.min(100,x.n/capT*100)}%"></div></div><span>${x.n} ${t("of")} ${capT}</span></div><div class="split">${t("seat").indoor} ${x.i} · ${t("seat").outdoor} ${x.o}</div>`).join(""):`<div class="empty">${t("none")}</div>`}</div>
+ <div class="scroll"><table class="stack"><thead><tr><th>${t("time")}</th><th>${t("code")}</th><th>${t("name")}</th><th>${t("phone")}</th><th>${t("guests")}</th><th>${t("branch")}</th><th>${t("notes")}</th><th>${t("status")}</th></tr></thead><tbody>
+ ${rows.map(b=>`<tr><td class="ltr"><b>${fmtT(b.time)}</b></td><td class="ltr">${esc(b.code)}</td><td>${esc(b.name)}</td><td class="ltr">${esc(b.phone)}</td><td>${b.guests}</td><td>${esc(bname(b.branch))}</td><td>${[t("seat")[b.seat]||"",esc(b.notes)].filter(Boolean).join(" · ")}</td><td><select data-st="${esc(b.uid)}|${esc(b.id)}" class="s-${b.status}">${stOpt(b.status)}</select></td></tr>`).join("")}
+ </tbody></table>${rows.length?"":`<div class="empty">${t("none")}</div>`}</div>
+ <h2 style="margin-top:40px">${t("settings")}</h2>
+ <div class="fields" style="margin-bottom:14px">${["ar","en","ur"].map(l=>`<label class="f">${t("rest")} (${l})<input data-rn="${l}" value="${esc(cfg.name[l]||"")}"></label>`).join("")}<label class="f">${t("slot")}<select id="stp">${[15,30,60].map(n=>`<option${+cfg.step===n?" selected":""}>${n}</option>`).join("")}</select></label><label class="f">${t("dur")}<select id="dur">${[60,90,120,150,180].map(n=>`<option${(+cfg.dur||90)===n?" selected":""}>${n}</option>`).join("")}</select></label></div>
+ <div id="brs">${cfg.branches.map((b,i)=>`<div class="br" data-i="${i}"><label class="f">${t("nameAr")}<input data-k="ar" value="${esc(b.name.ar)}"></label><label class="f">${t("nameEn")}<input data-k="en" value="${esc(b.name.en)}"></label><label class="f">${t("nameUr")}<input data-k="ur" value="${esc(b.name.ur)}"></label><label class="f">${t("addr")} (ar)<input data-k="aar" value="${esc(b.addr?.ar)}"></label><label class="f">${t("addr")} (en)<input data-k="aen" value="${esc(b.addr?.en)}"></label><label class="f">${t("addr")} (ur)<input data-k="aur" value="${esc(b.addr?.ur)}"></label><div class="days">${[0,1,2,3,4,5,6].map(d=>{const h=b.hours?.[d]||{open:b.open,close:b.close};return`<div class="dh"><b>${new Date(2024,8,1+d).toLocaleDateString(LOC[lang],{weekday:"long"})}</b><label class="f">${t("open")}<input data-k="o${d}" type="time" value="${esc(h.open)}"></label><label class="f">${t("close")}<input data-k="c${d}" type="time" value="${esc(h.close)}"></label></div>`}).join("")}</div><label class="f">${t("cap")} — ${t("seat").indoor}<input data-k="capi" type="number" min="0" value="${capOf(b,"indoor")}"></label><label class="f">${t("cap")} — ${t("seat").outdoor}<input data-k="capo" type="number" min="0" value="${capOf(b,"outdoor")}"></label><button class="btn ghost sm" data-del="${i}">${t("del")}</button></div>`).join("")}</div>
+ <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="addb">${t("add")}</button><button class="btn" id="savec">${t("save")}</button></p>${A.msg?`<div class="msg">${esc(A.msg)}</div>`:""}</div>`;
+}
+function readCfg(){const c={name:{},step:+($("#stp")?.value||30),dur:+($("#dur")?.value||90),branches:[]};for(const i of document.querySelectorAll("[data-rn]"))c.name[i.dataset.rn]=i.value.trim().slice(0,60);
+ for(const r of document.querySelectorAll(".br")){const o=cfg.branches[+r.dataset.i]||{};const g=k=>r.querySelector(`[data-k=${k}]`).value;c.branches.push({id:o.id||"b"+Date.now().toString(36)+r.dataset.i,name:{ar:g("ar"),en:g("en"),ur:g("ur")},addr:{ar:g("aar"),en:g("aen"),ur:g("aur")},hours:[0,1,2,3,4,5,6].map(d=>({open:g("o"+d)||"13:00",close:g("c"+d)||"00:00"})),open:g("o0")||"13:00",close:g("c0")||"00:00",cap:{indoor:Math.max(0,+g("capi")||0),outdoor:Math.max(0,+g("capo")||0)}})}return c}
+async function setStatus(key,st){const[u,id]=key.split("|");const b=all.find(x=>x.uid===u&&x.id===id);if(!b)return;const was=b.status;
+ if(db&&!offline){const s=await db.doc("bookings/"+u).get();const items=(s.exists?s.data().items||[]:[]).map(x=>x.id===id?{...x,status:st}:x);await db.doc("bookings/"+u).set({items})}
+ else{all=all.map(x=>x.id===id?{...x,status:st}:x);mine=mine.map(x=>x.id===id?{...x,status:st}:x)}
+ if(was!=="cancelled"&&st==="cancelled")await bumpSlot(b.branch,b.date,b.time,-need(b.guests),b.seat);
+ if(was==="cancelled"&&st!=="cancelled")await bumpSlot(b.branch,b.date,b.time,need(b.guests),b.seat);render()}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;
+ if(x.dataset.l){lang=x.dataset.l;try{localStorage.setItem("rsv-lang",lang)}catch(_){}keep();return render()}
+ if(x.dataset.v){location.hash=x.dataset.v==="dashboard"?"dashboard":"book";return}
+ if(x.dataset.br){keep();S.branch=x.dataset.br;S.done=null;return render()}
+ if(x.dataset.d){keep();S.date=x.dataset.d;S.done=null;return render()}
+ if(x.dataset.g){keep();S.guests=Math.min(30,Math.max(1,S.guests+ +x.dataset.g));return render()}
+ if(x.dataset.seat){keep();S.seat=x.dataset.seat;return render()}
+ if(x.dataset.t){keep();S.time=x.dataset.t;S.done=null;return render()}
+ if(x.dataset.cx){return cancelMine(x.dataset.cx)}
+ if(x.id==="again"){S.done=null;return render()}
+ if(x.dataset.del){cfg={...readCfg()};cfg.branches.splice(+x.dataset.del,1);return render()}
+ if(x.id==="addb"){cfg=readCfg();cfg.branches.push({id:"b"+Date.now().toString(36),name:{ar:"",en:"",ur:""},addr:{ar:"",en:"",ur:""},open:"13:00",close:"00:00",cap:{indoor:20,outdoor:10},hours:[0,1,2,3,4,5,6].map(()=>({open:"13:00",close:"00:00"}))});return render()}
+ if(x.id==="savec"){const c=readCfg();cfg=c;A.msg="";(db&&!offline?db.doc("config/main").set(c):Promise.resolve()).then(()=>{A.msg=t("saved");render()},er=>{A.msg=String(er.message||er);render()})}
+});
+document.addEventListener("submit",e=>{e.preventDefault();submit()});
+document.addEventListener("change",e=>{const x=e.target;
+ if(x.dataset.st)return setStatus(x.dataset.st,x.value).catch(er=>{A.msg=String(er.message||er);render()});
+ if(x.id==="ad"){A.date=x.value||todayS();render()}if(x.id==="ab"){A.branch=x.value;render()}if(x.id==="as"){A.status=x.value;render()}});
+let qt;document.addEventListener("input",e=>{if(e.target.id==="aq"){clearTimeout(qt);qt=setTimeout(()=>{A.q=e.target.value;render();const i=$("#aq");i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)}});
+addEventListener("hashchange",render);
+render();
+
+/* ---------- data ---------- */
+const timer=setTimeout(()=>{if(!ready){offline=true;ready=true;render()}},10000);
+(async()=>{
+ const user=await window.claude?.use?.("user").catch(()=>null);db=await window.claude?.use?.("db").catch(()=>null);
+ if(!db||!user){clearTimeout(timer);offline=true;ready=true;return render()}
+ uid=await user.id();admin=!!(await user.canEdit().catch(()=>false));
+ db.doc("config/main").onSnapshot(s=>{if(s.exists){const d=s.data();cfg={name:{...DEF.name,...d.name},step:d.step||30,dur:d.dur||90,per:d.per||6,branches:(d.branches||[]).map(b=>({...b,name:{...b.name},addr:{...(b.addr||{})},cap:b.cap&&typeof b.cap==="object"?{...b.cap}:b.cap,hours:b.hours?b.hours.map(h=>({...h})):undefined}))}}clearTimeout(timer);ready=true;if(!document.activeElement?.closest?.(".br,.fields"))render()},()=>{clearTimeout(timer);ready=true;render()});
+ db.doc("bookings/"+uid).onSnapshot(s=>{mine=s.exists?[...(s.data().items||[])]:[];if(view()==="book")render()},()=>{});
+ db.collection("slots").onSnapshot(s=>{slots={};for(const d of s.docs)slots[d.id]={...(d.data().tb||{})};if(view()==="book")render()},()=>{});
+ if(admin)db.collection("bookings").onSnapshot(s=>{all=s.docs.flatMap(d=>(d.data().items||[]).map(b=>({...b,uid:d.id})));if(view()==="admin")render()},()=>{});
+ render();
+})();
+}
+</script>
+</body>
+</html>
