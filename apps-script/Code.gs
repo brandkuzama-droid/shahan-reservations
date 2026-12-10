@@ -3,11 +3,14 @@
  * Bookings live in the "Bookings" sheet of the spreadsheet this script is bound to.
  * Settings (branches, hours, tables) and the staff PIN live in Script Properties.
  *
- * Setup: paste this file into Extensions > Apps Script, run setup() once,
+ * Setup: paste this file into an Apps Script project, set SHEET_ID (or bind it to the sheet), run setup() once,
  * then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
  */
 
 const TZ = 'Asia/Riyadh';
+// The bookings spreadsheet. Leave empty when this script is bound to the spreadsheet (Extensions > Apps Script).
+const SHEET_ID = '1TvtR5t8U55qsHA6UmzbOM6UF5L-Fiy6tB48o3KZOcaA';
+const book_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
 const SHEET = 'Bookings';
 const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status'];
 const STATUSES = ['pending', 'confirmed', 'seated', 'done', 'noshow', 'cancelled'];
@@ -28,7 +31,7 @@ const DEFAULT_CFG = {
 
 /* ---------- one-time setup ---------- */
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book_();
   const sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
   if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
@@ -64,7 +67,7 @@ function cfg() {
   return s ? JSON.parse(s) : DEFAULT_CFG;
 }
 function sheet() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET);
+  const sh = book_().getSheetByName(SHEET);
   if (!sh) throw new Error('Run setup() first');
   return sh;
 }
