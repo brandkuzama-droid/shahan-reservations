@@ -233,8 +233,9 @@ function renderBook(){
 function keep(){S.name=$("#nm")?.value??S.name;S.phone=$("#ph")?.value??S.phone;S.notes=$("#nt")?.value??S.notes}
 let pin="";try{pin=sessionStorage.getItem("shahan-pin")||""}catch(e){}
 const store={get(){try{return JSON.parse(localStorage.getItem("shahan-mine")||"[]")}catch(e){return[]}},set(v){try{localStorage.setItem("shahan-mine",JSON.stringify(v.slice(-30)))}catch(e){}}};
-async function get(p){if(!API)return mock.get(p);const r=await fetch(API+"?"+new URLSearchParams(p));return r.json()}
-async function post(b){if(!API)return mock.post(b);const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)});return r.json()}
+const tmo=ms=>{try{return AbortSignal.timeout(ms)}catch(e){return undefined}};
+async function get(p){if(!API)return mock.get(p);const r=await fetch(API+"?"+new URLSearchParams(p),{signal:tmo(20000)});return r.json()}
+async function post(b){if(!API)return mock.post(b);const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b),signal:tmo(30000)});return r.json()}
 const availAt={};
 async function loadAvail(br,d,force){const k=br+"_"+d;if(!force&&availAt[k]&&Date.now()-availAt[k]<30000)return;availAt[k]=Date.now();
  try{const r=await get({a:"avail",branch:br,date:d});if(r.ok){const was=JSON.stringify(slots[k]);slots[k]=r.tb||{};if(was!==JSON.stringify(slots[k])&&view()==="book")render()}}catch(e){delete availAt[k]}}
@@ -332,7 +333,7 @@ function MOCK(){const rows=[];let C=DEF;const D=()=>+C.dur||90;
 const mock=MOCK();
 const norm=d=>({name:{...DEF.name,...(d.name||{})},step:d.step||30,dur:d.dur||90,branches:(d.branches||[]).map(b=>({...b,name:{...b.name},addr:{...(b.addr||{})},cap:b.cap&&typeof b.cap==="object"?{...b.cap}:b.cap,hours:b.hours?b.hours.map(h=>({...h})):undefined}))});
 (async()=>{
- mine=store.get();
+ mine=store.get();render();
  try{const r=await get({a:"config"});if(r.ok&&r.cfg)cfg=norm(r.cfg)}catch(e){}
  ready=true;render();
  if(mine.length)try{const r=await get({a:"mine",codes:mine.map(m=>m.code+":"+m.token).join(",")});if(r.ok){const st=Object.fromEntries(r.items.map(i=>[i.code,i.status]));mine=mine.filter(m=>st[m.code]).map(m=>({...m,status:st[m.code]}));store.set(mine);if(view()==="book")render()}}catch(e){}
