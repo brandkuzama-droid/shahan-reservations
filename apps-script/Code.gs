@@ -5,6 +5,7 @@
  *
  * Setup: paste this file into an Apps Script project, set SHEET_ID (or bind it to the sheet), run setup() once,
  * then Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
+ * WhatsApp (optional): add WA_TOKEN and WA_PHONE_ID in Script Properties, then run installTriggers() once.
  */
 
 const TZ = 'Asia/Riyadh';
@@ -12,8 +13,11 @@ const TZ = 'Asia/Riyadh';
 const SHEET_ID = '1TvtR5t8U55qsHA6UmzbOM6UF5L-Fiy6tB48o3KZOcaA';
 const book_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
 const SHEET = 'Bookings';
-const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status'];
-const STATUSES = ['pending', 'confirmed', 'seated', 'done', 'noshow', 'cancelled'];
+const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status', 'lang', 'reminded', 'whatsapp'];
+const STATUSES = ['pending', 'confirmed', 'ready', 'seated', 'done', 'noshow', 'cancelled'];
+// WhatsApp message templates, created in Meta WhatsApp Manager in ar, en and ur (see WHATSAPP.md).
+const TPL = { confirmed: 'shahan_booking_confirmed', reminder: 'shahan_booking_reminder', ready: 'shahan_table_ready' };
+const REMIND_MIN = 30;
 
 const DEFAULT_CFG = {
   name: { ar: 'شاهان', en: 'Shahan', ur: 'شاہان' },
@@ -36,7 +40,7 @@ function setup() {
   if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
     sh.setFrozenRows(1);
-    sh.getRange('A:L').setNumberFormat('@');
+    sh.getRange('A:O').setNumberFormat('@');
     sh.hideColumns(2); // token column: only the guest who booked knows it
   }
   const p = PropertiesService.getScriptProperties();
@@ -69,6 +73,7 @@ function cfg() {
 function sheet() {
   const sh = book_().getSheetByName(SHEET);
   if (!sh) throw new Error('Run setup() first');
+  if (sh.getLastColumn() < HEAD.length) sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
   return sh;
 }
 function rows() {
@@ -123,6 +128,7 @@ function doPost(e) {
       const r = rows().find(x => x.code === q.code);
       if (!r) return json({ ok: false, err: 'notfound' });
       sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue(q.status);
+      if (q.status === 'ready' && r.status !== 'ready') notify(Object.assign(r, { status: 'ready' }), 'ready');
       return json({ ok: true });
     }
     if (q.a === 'config') {
@@ -165,8 +171,85 @@ function book(q) {
   do { code = 'S' + Utilities.getUuid().replace(/-/g, '').slice(0, 5).toUpperCase(); } while (all.some(r => r.code === code));
   const token = Utilities.getUuid();
   const created = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  const row = [code, token, created, b.id, q.date, q.time, seat, String(guests), name, phone, clean(q.notes, 400), 'pending'];
+  const lang = ['ar', 'en', 'ur'].indexOf(q.lang) >= 0 ? q.lang : 'ar';
+  const row = [code, token, created, b.id, q.date, q.time, seat, String(guests), name, phone, clean(q.notes, 400), 'confirmed', lang, '', ''];
   const sh = sheet(); const at = sh.getLastRow() + 1;
   sh.getRange(at, 1, 1, HEAD.length).setNumberFormat('@').setValues([row]);
-  return { ok: true, booking: { code, token, branch: b.id, date: q.date, time: q.time, seat, guests, status: 'pending' } };
+  notify({ _row: at, code, branch: b.id, date: q.date, time: q.time, seat, guests, name, phone, lang }, 'confirmed');
+  return { ok: true, booking: { code, token, branch: b.id, date: q.date, time: q.time, seat, guests, status: 'confirmed' } };
+}
+
+/* ---------- WhatsApp (Meta Cloud API) ---------- */
+const WD = { ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'] };
+const MO = { ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ur: ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'] };
+const AMPM = { ar: ['ص', 'م'], en: ['AM', 'PM'], ur: ['قبل دوپہر', 'بعد دوپہر'] };
+function fmtDate(d, l) { const [y, m, dd] = d.split('-').map(Number); return WD[l][dow(d)] + ' ' + dd + ' ' + MO[l][m - 1]; }
+function fmtTime(t, l) { const [h, m] = t.split(':').map(Number); return ((h % 12) || 12) + ':' + pad(m) + ' ' + AMPM[l][h < 12 ? 0 : 1]; }
+function waPhone(p) {
+  let d = String(p).replace(/\D/g, '');
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (/^05\d{8}$/.test(d)) d = '966' + d.slice(1);
+  else if (/^5\d{8}$/.test(d)) d = '966' + d;
+  return d;
+}
+function waSend(to, name, lang, params) {
+  const p = PropertiesService.getScriptProperties();
+  const token = p.getProperty('WA_TOKEN'), id = p.getProperty('WA_PHONE_ID');
+  if (!token || !id) return 'off';
+  const res = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + id + '/messages', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + token },
+    payload: JSON.stringify({
+      messaging_product: 'whatsapp', to, type: 'template',
+      template: { name, language: { code: lang }, components: [{ type: 'body', parameters: params.map(t => ({ type: 'text', text: String(t) })) }] }
+    })
+  });
+  const c = res.getResponseCode();
+  if (c >= 200 && c < 300) return 'sent';
+  let m = ''; try { m = JSON.parse(res.getContentText()).error.message; } catch (e) { m = res.getContentText().slice(0, 120); }
+  return 'error ' + c + ': ' + m;
+}
+// kind: confirmed | reminder | ready. Writes the result in the whatsapp column; never throws.
+function notify(r, kind) {
+  try {
+    const c = cfg(); const b = c.branches.find(x => x.id === r.branch) || { name: {} };
+    const l = ['ar', 'en', 'ur'].indexOf(r.lang) >= 0 ? r.lang : 'ar';
+    const nm = String(r.name).replace(/^'/, '');
+    const br = b.name[l] || b.name.ar || '';
+    const params = kind === 'confirmed' ? [nm, br, fmtDate(r.date, l), fmtTime(r.time, l), String(r.guests), r.code]
+      : kind === 'reminder' ? [nm, fmtTime(r.time, l), br]
+      : [nm, br];
+    const out = waSend(waPhone(r.phone), TPL[kind], l, params);
+    if (out !== 'off' && r._row) sheet().getRange(r._row, HEAD.indexOf('whatsapp') + 1).setValue(kind + ': ' + out);
+    return out;
+  } catch (err) { return 'error: ' + err; }
+}
+// Booking start as a real time: times after midnight belong to the night of the booking date.
+function startOf(b, r) {
+  const t = Utilities.parseDate(r.date + ' ' + r.time, TZ, 'yyyy-MM-dd HH:mm');
+  return mAbs(b, r.date, r.time) >= 1440 ? new Date(t.getTime() + 864e5) : t;
+}
+// Runs every 5 minutes (installTriggers): reminds confirmed bookings starting within REMIND_MIN minutes.
+function sendReminders() {
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  try {
+    const c = cfg(); const now = Date.now(); const col = HEAD.indexOf('reminded') + 1;
+    rows().forEach(r => {
+      if (r.reminded || ['confirmed', 'pending'].indexOf(r.status) < 0) return;
+      const b = c.branches.find(x => x.id === r.branch); if (!b) return;
+      const left = (startOf(b, r).getTime() - now) / 60000;
+      if (left > REMIND_MIN || left < 0) return;
+      sheet().getRange(r._row, col).setValue('yes');
+      notify(r, 'reminder');
+    });
+  } finally { lock.releaseLock(); }
+}
+function installTriggers() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'sendReminders').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('sendReminders').timeBased().everyMinutes(5).create();
+  Logger.log('Reminder trigger installed (every 5 minutes).');
+}
+// Manual check: sends the confirmed template to a number you choose, e.g. testWhatsApp('05xxxxxxxx').
+function testWhatsApp(phone) {
+  Logger.log(notify({ code: 'TEST', branch: 'b1', date: today(), time: '20:00', guests: 2, name: 'Test', phone: phone || '', lang: 'ar' }, 'confirmed'));
 }
