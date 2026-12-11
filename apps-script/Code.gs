@@ -216,10 +216,12 @@ function notify(r, kind) {
     const l = ['ar', 'en', 'ur'].indexOf(r.lang) >= 0 ? r.lang : 'ar';
     const nm = String(r.name).replace(/^'/, '');
     const br = b.name[l] || b.name.ar || '';
-    const params = kind === 'confirmed' ? [nm, br, fmtDate(r.date, l), fmtTime(r.time, l), String(r.guests), r.code]
-      : kind === 'reminder' ? [nm, fmtTime(r.time, l), br]
-      : [nm, br];
-    const out = waSend(waPhone(r.phone), TPL[kind], l, params);
+    const params = (L, B) => kind === 'confirmed' ? [nm, B, fmtDate(r.date, L), fmtTime(r.time, L), String(r.guests), r.code]
+      : kind === 'reminder' ? [nm, fmtTime(r.time, L), B]
+      : [nm, B];
+    let out = waSend(waPhone(r.phone), TPL[kind], l, params(l, br));
+    // No approved translation in this language yet: fall back to the Arabic template.
+    if (l !== 'ar' && /^error/.test(out)) out = waSend(waPhone(r.phone), TPL[kind], 'ar', params('ar', b.name.ar || br)) + ' (ar)';
     if (out !== 'off' && r._row) sheet().getRange(r._row, HEAD.indexOf('whatsapp') + 1).setValue(kind + ': ' + out);
     return out;
   } catch (err) { return 'error: ' + err; }
