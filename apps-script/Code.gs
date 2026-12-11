@@ -16,8 +16,8 @@ const SHEET = 'Bookings';
 const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status', 'lang', 'reminded', 'whatsapp'];
 const STATUSES = ['pending', 'confirmed', 'ready', 'seated', 'done', 'noshow', 'cancelled'];
 // WhatsApp message templates, created in Meta WhatsApp Manager in ar, en and ur (see WHATSAPP.md).
-const TPL = { confirmed: 'shahan_booking_confirmed', reminder: 'shahan_booking_reminder', ready: 'shahan_table_ready' };
-const REMIND_MIN = 30;
+const TPL = { confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_10min', ready: 'shahan_table_ready' };
+const REMIND_MIN = 10;
 
 const DEFAULT_CFG = {
   name: { ar: 'شاهان', en: 'Shahan', ur: 'شاہان' },
@@ -231,7 +231,7 @@ function startOf(b, r) {
   const t = Utilities.parseDate(r.date + ' ' + r.time, TZ, 'yyyy-MM-dd HH:mm');
   return mAbs(b, r.date, r.time) >= 1440 ? new Date(t.getTime() + 864e5) : t;
 }
-// Runs every 5 minutes (installTriggers): reminds confirmed bookings starting within REMIND_MIN minutes.
+// Runs every minute (installTriggers): reminds confirmed bookings starting within REMIND_MIN minutes.
 function sendReminders() {
   const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
   try {
@@ -248,8 +248,8 @@ function sendReminders() {
 }
 function installTriggers() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'sendReminders').forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('sendReminders').timeBased().everyMinutes(5).create();
-  Logger.log('Reminder trigger installed (every 5 minutes).');
+  ScriptApp.newTrigger('sendReminders').timeBased().everyMinutes(1).create();
+  Logger.log('Reminder trigger installed (every minute).');
 }
 // Manual check: sends the confirmed template to a number you choose, e.g. testWhatsApp('05xxxxxxxx').
 function testWhatsApp(phone) {

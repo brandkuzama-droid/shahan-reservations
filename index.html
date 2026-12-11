@@ -123,6 +123,8 @@ td select{min-height:40px;border:1.5px solid var(--line);border-radius:10px;back
 .br{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-bottom:10px}
 .staff{text-align:center;margin:40px 0 0;font-size:14px}.staff a{color:var(--mute)}
 .login{max-width:380px;margin:40px auto;display:grid;gap:16px}
+.alerts{display:grid;gap:10px;margin:0 0 20px}.alert{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--gold);color:#1b1206;border-radius:16px;padding:14px 18px;animation:pulse 1.2s ease-in-out infinite alternate}.alert b{font-size:19px}.alert .btn{background:var(--navy);color:var(--cream)}
+@keyframes pulse{from{box-shadow:0 0 0 0 #c6a15b99}to{box-shadow:0 0 0 10px #c6a15b00}}
 .empty{padding:30px;text-align:center;color:var(--mute);background:var(--card);border:1.5px dashed var(--line);border-radius:16px}
 .hide{display:none!important}
 .scroll{overflow-x:auto}
@@ -146,15 +148,15 @@ td select{min-height:40px;border:1.5px solid var(--line);border-radius:10px;back
 <script>
 {
 const T={
-ar:{pin:"الرمز السري",login:"دخول",logout:"خروج",staff:"دخول الموظفين",badPin:"الرمز غير صحيح",neterr:"تعذّر الاتصال، حاول مرة ثانية.",sending:"جاري الإرسال…",book:"احجز طاولة",admin:"لوحة التحكم",title:"احجز طاولتك بثوانٍ",intro:"اختر الفرع والتاريخ وعدد الضيوف، ويتأكد حجزك مباشرة.",branch:"الفرع",date:"التاريخ",guests:"عدد الضيوف",time:"الوقت",details:"بياناتك",name:"الاسم",phone:"رقم الجوال",seating:"الجلسة",notes:"ملاحظات",submit:"تأكيد الحجز",yourBooking:"حجزك",noTime:"اختر وقتاً",mine:"حجوزاتي",none:"ما عندك حجوزات قادمة.",cancel:"إلغاء",done:"تم تأكيد حجزك! رقم الحجز",wa:"بتوصلك رسالة واتساب بالتأكيد، وتذكير قبل موعدك بنص ساعة.",fill:"أكمل الاسم ورقم الجوال واختر وقتاً.",full:"لا توجد أوقات متاحة لهذا اليوم.",
+ar:{alertT:"جهّز الطاولة الحين",alertGo:"الطاولة جاهزة",alertIn:"يبدأ خلال",min:"د",late:"متأخر",pin:"الرمز السري",login:"دخول",logout:"خروج",staff:"دخول الموظفين",badPin:"الرمز غير صحيح",neterr:"تعذّر الاتصال، حاول مرة ثانية.",sending:"جاري الإرسال…",book:"احجز طاولة",admin:"لوحة التحكم",title:"احجز طاولتك بثوانٍ",intro:"اختر الفرع والتاريخ وعدد الضيوف، ويتأكد حجزك مباشرة.",branch:"الفرع",date:"التاريخ",guests:"عدد الضيوف",time:"الوقت",details:"بياناتك",name:"الاسم",phone:"رقم الجوال",seating:"الجلسة",notes:"ملاحظات",submit:"تأكيد الحجز",yourBooking:"حجزك",noTime:"اختر وقتاً",mine:"حجوزاتي",none:"ما عندك حجوزات قادمة.",cancel:"إلغاء",done:"تم تأكيد حجزك! رقم الحجز",wa:"بتوصلك رسالة واتساب بالتأكيد، وتذكير قبل موعدك بـ ١٠ دقائق.",fill:"أكمل الاسم ورقم الجوال واختر وقتاً.",full:"لا توجد أوقات متاحة لهذا اليوم.",
 seat:{indoor:"جلسات داخلية",outdoor:"جلسات خارجية"},
 st:{pending:"بانتظار التأكيد",confirmed:"مؤكد",ready:"الطاولة جاهزة",seated:"حاضر",done:"مكتمل",noshow:"لم يحضر",cancelled:"ملغي"},
 today:"اليوم",kToday:"حجوزات اليوم",kGuests:"ضيوف اليوم",kPending:"بانتظار التأكيد",kRate:"نسبة الإلغاء",load:"الطاولات المشغولة حسب الوقت",all:"الكل",search:"بحث بالاسم أو الجوال أو الرقم",code:"الرقم",status:"الحالة",settings:"الإعدادات",rest:"اسم المطعم",open:"يفتح",close:"يغلق",cap:"عدد الطاولات",dur:"مدة الجلسة (دقيقة)",per:"أشخاص لكل طاولة",add:"إضافة فرع",save:"حفظ الإعدادات",saved:"تم الحفظ",del:"حذف",nameAr:"الاسم عربي",nameEn:"الاسم إنجليزي",nameUr:"الاسم أردو",addr:"العنوان",offline:"وضع المعاينة: الصفحة غير مربوطة بـ Google Sheets، والحجوزات لا تُحفظ.",loading:"جاري التحميل…",noAccess:"لوحة التحكم لمالك الصفحة والمحررين فقط.",of:"من",ppl:"ضيف",left:"متبقي",slot:"دقيقة لكل وقت"},
-en:{pin:"PIN",login:"Sign in",logout:"Sign out",staff:"Staff sign-in",badPin:"Wrong PIN",neterr:"Could not connect. Please try again.",sending:"Sending…",book:"Book a table",admin:"Dashboard",title:"Book your table in seconds",intro:"Pick a branch, date and party size — your booking is confirmed right away.",branch:"Branch",date:"Date",guests:"Guests",time:"Time",details:"Your details",name:"Name",phone:"Mobile number",seating:"Seating",notes:"Notes",submit:"Confirm booking",yourBooking:"Your booking",noTime:"Pick a time",mine:"My bookings",none:"You have no upcoming bookings.",cancel:"Cancel",done:"Your booking is confirmed! Reference",wa:"You'll get a WhatsApp confirmation, and a reminder 30 minutes before.",fill:"Add your name and mobile, and pick a time.",full:"No times available for this day.",
+en:{alertT:"Get the table ready now",alertGo:"Table ready",alertIn:"Starts in",min:"min",late:"late",pin:"PIN",login:"Sign in",logout:"Sign out",staff:"Staff sign-in",badPin:"Wrong PIN",neterr:"Could not connect. Please try again.",sending:"Sending…",book:"Book a table",admin:"Dashboard",title:"Book your table in seconds",intro:"Pick a branch, date and party size — your booking is confirmed right away.",branch:"Branch",date:"Date",guests:"Guests",time:"Time",details:"Your details",name:"Name",phone:"Mobile number",seating:"Seating",notes:"Notes",submit:"Confirm booking",yourBooking:"Your booking",noTime:"Pick a time",mine:"My bookings",none:"You have no upcoming bookings.",cancel:"Cancel",done:"Your booking is confirmed! Reference",wa:"You'll get a WhatsApp confirmation, and a reminder 10 minutes before.",fill:"Add your name and mobile, and pick a time.",full:"No times available for this day.",
 seat:{indoor:"Indoor seating",outdoor:"Outdoor seating"},
 st:{pending:"Pending",confirmed:"Confirmed",ready:"Table ready",seated:"Seated",done:"Completed",noshow:"No-show",cancelled:"Cancelled"},
 today:"Today",kToday:"Bookings today",kGuests:"Guests today",kPending:"Pending",kRate:"Cancellation rate",load:"Tables in use by time",all:"All",search:"Search name, mobile or reference",code:"Ref",status:"Status",settings:"Settings",rest:"Restaurant name",open:"Opens",close:"Closes",cap:"Tables",dur:"Table time (min)",per:"Guests per table",add:"Add branch",save:"Save settings",saved:"Saved",del:"Delete",nameAr:"Arabic name",nameEn:"English name",nameUr:"Urdu name",addr:"Address",offline:"Preview mode: not connected to Google Sheets, bookings are not saved.",loading:"Loading…",noAccess:"The dashboard is for the page owner and editors only.",of:"of",ppl:"guests",left:"left",slot:"min per slot"},
-ur:{pin:"خفیہ کوڈ",login:"داخل ہوں",logout:"باہر نکلیں",staff:"عملے کا داخلہ",badPin:"غلط کوڈ",neterr:"رابطہ نہیں ہو سکا، دوبارہ کوشش کریں۔",sending:"بھیجا جا رہا ہے…",book:"میز بک کریں",admin:"ڈیش بورڈ",title:"چند سیکنڈ میں اپنی میز بک کریں",intro:"برانچ، تاریخ اور مہمانوں کی تعداد منتخب کریں، بکنگ فوراً ہو جائے گی۔",branch:"برانچ",date:"تاریخ",guests:"مہمان",time:"وقت",details:"آپ کی معلومات",name:"نام",phone:"موبائل نمبر",seating:"نشست",notes:"نوٹس",submit:"بکنگ کی تصدیق کریں",yourBooking:"آپ کی بکنگ",noTime:"وقت منتخب کریں",mine:"میری بکنگز",none:"آپ کی کوئی آنے والی بکنگ نہیں۔",cancel:"منسوخ",done:"آپ کی بکنگ کنفرم ہو گئی! نمبر",wa:"آپ کو واٹس ایپ پر تصدیق اور وقت سے آدھا گھنٹہ پہلے یاد دہانی ملے گی۔",fill:"نام اور موبائل نمبر لکھیں اور وقت منتخب کریں۔",full:"اس دن کوئی وقت دستیاب نہیں۔",
+ur:{alertT:"ابھی میز تیار کریں",alertGo:"میز تیار ہے",alertIn:"شروع ہونے میں",min:"منٹ",late:"تاخیر",pin:"خفیہ کوڈ",login:"داخل ہوں",logout:"باہر نکلیں",staff:"عملے کا داخلہ",badPin:"غلط کوڈ",neterr:"رابطہ نہیں ہو سکا، دوبارہ کوشش کریں۔",sending:"بھیجا جا رہا ہے…",book:"میز بک کریں",admin:"ڈیش بورڈ",title:"چند سیکنڈ میں اپنی میز بک کریں",intro:"برانچ، تاریخ اور مہمانوں کی تعداد منتخب کریں، بکنگ فوراً ہو جائے گی۔",branch:"برانچ",date:"تاریخ",guests:"مہمان",time:"وقت",details:"آپ کی معلومات",name:"نام",phone:"موبائل نمبر",seating:"نشست",notes:"نوٹس",submit:"بکنگ کی تصدیق کریں",yourBooking:"آپ کی بکنگ",noTime:"وقت منتخب کریں",mine:"میری بکنگز",none:"آپ کی کوئی آنے والی بکنگ نہیں۔",cancel:"منسوخ",done:"آپ کی بکنگ کنفرم ہو گئی! نمبر",wa:"آپ کو واٹس ایپ پر تصدیق اور وقت سے 10 منٹ پہلے یاد دہانی ملے گی۔",fill:"نام اور موبائل نمبر لکھیں اور وقت منتخب کریں۔",full:"اس دن کوئی وقت دستیاب نہیں۔",
 seat:{indoor:"اندرونی نشست",outdoor:"بیرونی نشست"},
 st:{pending:"زیرِ التوا",confirmed:"تصدیق شدہ",ready:"میز تیار ہے",seated:"حاضر",done:"مکمل",noshow:"نہیں آئے",cancelled:"منسوخ"},
 today:"آج",kToday:"آج کی بکنگز",kGuests:"آج کے مہمان",kPending:"زیرِ التوا",kRate:"منسوخی کی شرح",load:"وقت کے لحاظ سے مصروف میزیں",all:"سب",search:"نام، موبائل یا نمبر سے تلاش",code:"نمبر",status:"حالت",settings:"ترتیبات",rest:"ریسٹورنٹ کا نام",open:"کھلتا ہے",close:"بند ہوتا ہے",cap:"میزوں کی تعداد",dur:"نشست کا وقت (منٹ)",per:"فی میز افراد",add:"برانچ شامل کریں",save:"ترتیبات محفوظ کریں",saved:"محفوظ ہو گیا",del:"حذف",nameAr:"عربی نام",nameEn:"انگریزی نام",nameUr:"اردو نام",addr:"پتہ",offline:"پیش نظارہ: اس منظر میں ڈیٹا محفوظ نہیں ہوتا۔",loading:"لوڈ ہو رہا ہے…",noAccess:"ڈیش بورڈ صرف مالک اور ایڈیٹرز کے لیے ہے۔",of:"میں سے",ppl:"مہمان",left:"باقی",slot:"منٹ فی وقت"}};
@@ -168,6 +170,7 @@ let lang="ar";try{lang=localStorage.getItem("rsv-lang")||"ar"}catch(e){}
 const API=String(window.SHAHAN_API||"").trim();
 let cfg=DEF,admin=false,ready=false,offline=!API;
 let mine=[],all=[],slots={};
+let soon=[],alerted=new Set(),actx=null;
 const S={branch:null,date:null,guests:2,time:null,seat:"indoor",name:"",phone:"",notes:"",msg:"",done:null};
 const A={date:null,branch:"all",status:"all",q:"",msg:""};
 const t=k=>T[lang][k];
@@ -190,7 +193,7 @@ const used=(b,d,tm,se)=>{const x=mAbs(b,d,tm),D=+cfg.dur||90;return Object.entri
 function view(){return location.hash==="#dashboard"?"admin":"book"}
 function shell(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";
- $("#rname").alt=cfg.name[lang]||cfg.name.en;document.title=(cfg.name[lang]||"")+" — "+t("book");
+ $("#rname").alt=cfg.name[lang]||cfg.name.en;document.title=(soon.length&&view()==="admin"?"⏰ ("+soon.length+") ":"")+(cfg.name[lang]||"")+" — "+t(view()==="admin"?"admin":"book");
  for(const b of document.querySelectorAll("#langs button"))b.setAttribute("aria-pressed",b.dataset.l===lang);
  const v=view();
  $("#views").innerHTML=`<button data-v="book" aria-pressed="${v==="book"}">${t("book")}</button>`+(admin||offline||v==="admin"?`<button data-v="dashboard" aria-pressed="${v==="admin"}">${t("admin")}</button>`:"");
@@ -251,8 +254,16 @@ async function submit(){
 async function cancelMine(code){const b=mine.find(x=>x.code===code);if(!b)return;
  try{const r=await post({a:"cancel",code,token:b.token});if(r.ok||r.err==="notfound"){mine=mine.map(x=>x.code===code?{...x,status:"cancelled"}:x);store.set(mine)}else S.msg=t("neterr")}catch(e){S.msg=t("neterr")}
  await loadAvail(b.branch,b.date,true);render()}
-async function loadAdmin(){A.loaded=A.date;try{const r=await get({a:"admin",pin,date:A.date});if(r.ok){all=r.rows||[];admin=true}else if(r.err==="pin"){logout(t("badPin"));return}else A.msg=t("neterr")}catch(e){A.msg=t("neterr")}if(view()==="admin")render()}
-async function login(p){A.msg="";try{const r=await post({a:"login",pin:p});if(r.ok){pin=p;try{sessionStorage.setItem("shahan-pin",p)}catch(e){}A.loaded=null;admin=true}else A.msg=t("badPin")}catch(e){A.msg=t("neterr")}render()}
+const startOf=b=>{const B=cfg.branches.find(x=>x.id===b.branch);if(!B)return null;const d=pd(b.date);d.setMinutes(mAbs(B,b.date,b.time));return d};
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch(e){}}
+async function loadSoon(){if(!pin&&!offline)return;const y=new Date();y.setDate(y.getDate()-1);let list=[];
+ for(const d of [ymd(y),todayS()]){if(d===A.date&&A.loaded===A.date){list=list.concat(all);continue}try{const r=await get({a:"admin",pin,date:d});if(r.ok)list=list.concat(r.rows||[])}catch(e){}}
+ checkSoon(list)}
+function checkSoon(list){const now=Date.now();soon=list.filter(b=>["pending","confirmed"].includes(b.status)).map(b=>({...b,left:(startOf(b)-now)/60000})).filter(b=>b.left<=2&&b.left>=-30).sort((a,b)=>a.left-b.left);
+ const fresh=soon.some(b=>!alerted.has(b.code));soon.forEach(b=>alerted.add(b.code));if(fresh)beep();
+ if(view()==="admin")render()}
+async function loadAdmin(){A.loaded=A.date;try{const r=await get({a:"admin",pin,date:A.date});if(r.ok){all=r.rows||[];admin=true;setTimeout(loadSoon)}else if(r.err==="pin"){logout(t("badPin"));return}else A.msg=t("neterr")}catch(e){A.msg=t("neterr")}if(view()==="admin")render()}
+async function login(p){A.msg="";try{const r=await post({a:"login",pin:p});if(r.ok){beep();pin=p;try{sessionStorage.setItem("shahan-pin",p)}catch(e){}A.loaded=null;admin=true}else A.msg=t("badPin")}catch(e){A.msg=t("neterr")}render()}
 function logout(msg){pin="";admin=false;all=[];A.loaded=null;A.msg=typeof msg==="string"?msg:"";try{sessionStorage.removeItem("shahan-pin")}catch(e){}render()}
 
 /* ---------- dashboard ---------- */
@@ -271,6 +282,7 @@ function renderAdmin(){
  const allDay=all.filter(b=>b.date===A.date);const rate=allDay.length?Math.round(allDay.filter(b=>b.status==="cancelled").length/allDay.length*100):0;
  const stOpt=cur=>Object.entries(t("st")).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${v}</option>`).join("");
  app.innerHTML=`<div class="wrap">${offline?`<div class="msg">${t("offline")}</div>`:""}
+ ${soon.length?`<div class="alerts">${soon.map(b=>`<div class="alert"><div><b>${t("alertT")}</b><div>${esc(b.name)} · <span class="ltr">${fmtT(b.time)}</span> · ${b.guests} ${t("ppl")} · ${t("seat")[b.seat]||""} · ${esc(bname(b.branch))}</div><small>${b.left>=0?t("alertIn")+" "+Math.ceil(b.left)+" "+t("min"):t("late")+" "+Math.floor(-b.left)+" "+t("min")}</small></div><button class="btn" data-ready="${esc(b.code)}">${t("alertGo")}</button></div>`).join("")}</div>`:""}
  <div style="display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap"><h1>${t("admin")}</h1>${offline?"":`<button class="btn ghost sm" id="logout">${t("logout")}</button>`}</div><p class="sub">${fmtD(A.date)}${A.branch!=="all"?" · "+esc(bname(A.branch)):""}</p>
  <div class="filters"><input class="in" type="date" id="ad" value="${A.date}"><select class="in" id="ab"><option value="all">${t("all")}</option>${cfg.branches.map(b=>`<option value="${esc(b.id)}"${b.id===A.branch?" selected":""}>${esc(bname(b.id))}</option>`).join("")}</select><select class="in" id="as"><option value="all">${t("all")}</option>${stOpt(A.status)}</select><input class="in" id="aq" type="search" placeholder="${t("search")}" value="${esc(A.q)}"></div>
  <div class="kpis"><div class="kpi"><b>${live.length}</b><span>${t("kToday")}</span></div><div class="kpi"><b>${live.reduce((s,b)=>s+b.guests,0)}</b><span>${t("kGuests")}</span></div><div class="kpi"><b>${day.filter(b=>b.status==="pending").length}</b><span>${t("kPending")}</span></div><div class="kpi"><b>${rate}%</b><span>${t("kRate")}</span></div></div>
@@ -302,6 +314,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)r
  if(x.id==="addb"){cfg=readCfg();cfg.branches.push({id:"b"+Date.now().toString(36),name:{ar:"",en:"",ur:""},addr:{ar:"",en:"",ur:""},open:"13:00",close:"00:00",cap:{indoor:20,outdoor:10},hours:[0,1,2,3,4,5,6].map(()=>({open:"13:00",close:"00:00"}))});return render()}
  if(x.id==="savec"){const c=readCfg();cfg=c;A.msg="";post({a:"config",pin,cfg:c}).then(r=>{if(r.ok)A.msg=t("saved");else if(r.err==="pin")logout();else A.msg=t("neterr");render()},()=>{A.msg=t("neterr");render()})}
  if(x.id==="logout"){logout();return}
+ if(x.dataset.ready){const c=x.dataset.ready;x.disabled=true;setStatus(c,"ready").then(()=>{soon=soon.filter(b=>b.code!==c);loadSoon()});return}
 });
 document.addEventListener("submit",e=>{e.preventDefault();e.target.id==="lf"?login($("#pn").value):submit()});
 document.addEventListener("change",e=>{const x=e.target;
@@ -337,6 +350,7 @@ const norm=d=>({name:{...DEF.name,...(d.name||{})},step:d.step||30,dur:d.dur||90
  try{const r=await get({a:"config"});if(r.ok&&r.cfg)cfg=norm(r.cfg)}catch(e){}
  ready=true;render();
  if(mine.length)try{const r=await get({a:"mine",codes:mine.map(m=>m.code+":"+m.token).join(",")});if(r.ok){const st=Object.fromEntries(r.items.map(i=>[i.code,i.status]));mine=mine.filter(m=>st[m.code]).map(m=>({...m,status:st[m.code]}));store.set(mine);if(view()==="book")render()}}catch(e){}
+ setInterval(()=>{if(view()==="admin"&&(pin||offline))loadSoon()},20000);
  setInterval(()=>{if(document.hidden)return;if(view()==="admin"&&(pin||offline)&&!document.activeElement?.closest?.(".br,.fields,.filters"))loadAdmin();else if(view()==="book"&&S.branch)loadAvail(S.branch,S.date,true)},60000);
 })();
 }
