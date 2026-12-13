@@ -13,11 +13,12 @@ const TZ = 'Asia/Riyadh';
 const SHEET_ID = '1TvtR5t8U55qsHA6UmzbOM6UF5L-Fiy6tB48o3KZOcaA';
 const book_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
 const SHEET = 'Bookings';
-const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status', 'lang', 'reminded', 'whatsapp'];
+const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status', 'lang', 'reminded', 'whatsapp', 'ready_at'];
 const STATUSES = ['pending', 'confirmed', 'ready', 'seated', 'done', 'noshow', 'cancelled'];
 // WhatsApp message templates, created in Meta WhatsApp Manager in ar, en and ur (see WHATSAPP.md).
-const TPL = { confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_10min', ready: 'shahan_table_ready' };
-const REMIND_MIN = 10;
+const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_15min', ready: 'shahan_table_ready_5min', readyOld: 'shahan_table_ready' };
+const REMIND_MIN = 15;   // reminder this many minutes before the booking
+const NOSHOW_MIN = 5;    // after "table ready", cancel if the guest has not arrived (status not seated) within this many minutes
 
 const DEFAULT_CFG = {
   name: { ar: 'شاهان', en: 'Shahan', ur: 'شاہان' },
@@ -40,7 +41,7 @@ function setup() {
   if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
     sh.setFrozenRows(1);
-    sh.getRange('A:O').setNumberFormat('@');
+    sh.getRange('A:P').setNumberFormat('@');
     sh.hideColumns(2); // token column: only the guest who booked knows it
   }
   const p = PropertiesService.getScriptProperties();
@@ -101,7 +102,7 @@ function doGet(e) {
     }
     if (q.a === 'admin') {
       if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
-      return json({ ok: true, rows: rows().filter(r => r.date === q.date).map(r => Object.assign(pub(r), { name: r.name, phone: r.phone, notes: r.notes, created: r.created })) });
+      return json({ ok: true, rows: rows().filter(r => r.date === q.date).map(r => Object.assign(pub(r), { name: r.name, phone: r.phone, notes: r.notes, created: r.created, ready_at: r.ready_at })) });
     }
     return json({ ok: false, err: 'action' });
   } catch (err) { return json({ ok: false, err: String(err.message || err) }); }
@@ -128,7 +129,10 @@ function doPost(e) {
       const r = rows().find(x => x.code === q.code);
       if (!r) return json({ ok: false, err: 'notfound' });
       sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue(q.status);
-      if (q.status === 'ready' && r.status !== 'ready') notify(Object.assign(r, { status: 'ready' }), 'ready');
+      if (q.status === 'ready' && r.status !== 'ready') {
+        sheet().getRange(r._row, HEAD.indexOf('ready_at') + 1).setValue(new Date().toISOString());
+        notify(Object.assign(r, { status: 'ready' }), 'ready');
+      }
       return json({ ok: true });
     }
     if (q.a === 'config') {
@@ -192,7 +196,7 @@ function waPhone(p) {
   else if (/^5\d{8}$/.test(d)) d = '966' + d;
   return d;
 }
-function waSend(to, name, lang, params) {
+function waSend(to, name, lang, params, imageLink) {
   const p = PropertiesService.getScriptProperties();
   const token = p.getProperty('WA_TOKEN'), id = p.getProperty('WA_PHONE_ID');
   if (!token || !id) return 'off';
@@ -201,7 +205,7 @@ function waSend(to, name, lang, params) {
     headers: { Authorization: 'Bearer ' + token },
     payload: JSON.stringify({
       messaging_product: 'whatsapp', to, type: 'template',
-      template: { name, language: { code: lang }, components: [{ type: 'body', parameters: params.map(t => ({ type: 'text', text: String(t) })) }] }
+      template: { name, language: { code: lang }, components: (imageLink ? [{ type: 'header', parameters: [{ type: 'image', image: { link: imageLink } }] }] : []).concat([{ type: 'body', parameters: params.map(t => ({ type: 'text', text: String(t) })) }]) }
     })
   });
   const c = res.getResponseCode();
@@ -215,13 +219,26 @@ function notify(r, kind) {
     const c = cfg(); const b = c.branches.find(x => x.id === r.branch) || { name: {} };
     const l = ['ar', 'en', 'ur'].indexOf(r.lang) >= 0 ? r.lang : 'ar';
     const nm = String(r.name).replace(/^'/, '');
-    const br = b.name[l] || b.name.ar || '';
-    const params = (L, B) => kind === 'confirmed' ? [nm, B, fmtDate(r.date, L), fmtTime(r.time, L), String(r.guests), r.code]
-      : kind === 'reminder' ? [nm, fmtTime(r.time, L), B]
-      : [nm, B];
-    let out = waSend(waPhone(r.phone), TPL[kind], l, params(l, br));
-    // No approved translation in this language yet: fall back to the Arabic template.
-    if (l !== 'ar' && /^error/.test(out)) out = waSend(waPhone(r.phone), TPL[kind], 'ar', params('ar', b.name.ar || br)) + ' (ar)';
+    const to = waPhone(r.phone);
+    const br = L => b.name[L] || b.name.ar || '';
+    const send = (tpl, P, img) => {
+      let out = waSend(to, tpl, l, P(l), img);
+      // No approved translation in this language yet: fall back to the Arabic template.
+      if (l !== 'ar' && /^error/.test(out)) out = waSend(to, tpl, 'ar', P('ar'), img) + ' (ar)';
+      return out;
+    };
+    let out;
+    if (kind === 'confirmed') {
+      // Ticket image + short text; if the ticket template or image is not available, send the text-only confirmation.
+      let img = null; try { img = ticketImage(r, nm); } catch (e) { img = null; }
+      out = img ? send(TPL.ticket, L => [nm, br(L), r.code], img) : 'no-image';
+      if (!/^sent/.test(out)) out = send(TPL.confirmed, L => [nm, br(L), fmtDate(r.date, L), fmtTime(r.time, L), String(r.guests), r.code]) + (img ? ' (text)' : ' (text, no image)');
+    } else if (kind === 'reminder') {
+      out = send(TPL.reminder, L => [nm, fmtTime(r.time, L), br(L)]);
+    } else {
+      out = send(TPL.ready, L => [nm, br(L), r.code]);
+      if (!/^sent/.test(out)) out = send(TPL.readyOld, L => [nm, br(L)]) + ' (old)';
+    }
     if (out !== 'off' && r._row) sheet().getRange(r._row, HEAD.indexOf('whatsapp') + 1).setValue(kind + ': ' + out);
     return out;
   } catch (err) { return 'error: ' + err; }
@@ -237,6 +254,11 @@ function sendReminders() {
   try {
     const c = cfg(); const now = Date.now(); const col = HEAD.indexOf('reminded') + 1;
     rows().forEach(r => {
+      if (r.status === 'ready' && r.ready_at && now - new Date(r.ready_at).getTime() > NOSHOW_MIN * 60000) {
+        sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue('cancelled');
+        sheet().getRange(r._row, HEAD.indexOf('notes') + 1).setValue(clean((r.notes ? r.notes + ' | ' : '') + 'auto-cancelled: no show ' + NOSHOW_MIN + ' min after table ready', 400));
+        return;
+      }
       if (r.reminded || ['confirmed', 'pending'].indexOf(r.status) < 0) return;
       const b = c.branches.find(x => x.id === r.branch); if (!b) return;
       const left = (startOf(b, r).getTime() - now) / 60000;
@@ -254,4 +276,74 @@ function installTriggers() {
 // Manual check: sends the confirmed template to a number you choose, e.g. testWhatsApp('05xxxxxxxx').
 function testWhatsApp(phone) {
   Logger.log(notify({ code: 'TEST', branch: 'b1', date: today(), time: '20:00', guests: 2, name: 'Test', phone: phone || '', lang: 'ar' }, 'confirmed'));
+}
+
+/* ---------- booking ticket image (Google Slides) ---------- */
+const LOGO_URL = 'https://raw.githubusercontent.com/brandkuzama-droid/shahan-reservations/main/img/logo-cream.png';
+const C_NAVY = '#173540', C_CREAM = '#F7F4EE', C_SKY = '#76A9B7', C_GOLD = '#C6A15B', C_TEXT = '#3E4F55';
+const TICKET_LABELS = { name: 'الاسم', phone: 'الجوال', date: 'التاريخ', time: 'الوقت', guests: 'عدد الأشخاص', seat: 'الجلسة' };
+
+// Run once: builds the ticket design in a Slides file and remembers it in Script Properties.
+function setupTicket() {
+  const p = PropertiesService.getScriptProperties();
+  const deck = SlidesApp.create('Shahan booking tickets');
+  const slide = deck.getSlides()[0];
+  slide.getPageElements().forEach(e => e.remove());
+  slide.getBackground().setSolidFill(C_CREAM);
+  const W = deck.getPageWidth(), H = deck.getPageHeight();   // 720 x 405
+  const side = 250;
+  slide.insertShape(SlidesApp.ShapeType.RECTANGLE, W - side, 0, side, H).getFill().setSolidFill(C_NAVY);
+  slide.getShapes().forEach(s => s.getBorder().setTransparent());
+  try { const img = slide.insertImage(LOGO_URL); const w = 170, h = w * img.getHeight() / img.getWidth(); img.setWidth(w).setHeight(h).setLeft(W - side + (side - w) / 2).setTop(60); } catch (e) {}
+  const txt = (str, x, y, w, h, size, color, bold, align) => {
+    const t = slide.insertTextBox(str, x, y, w, h); const r = t.getText();
+    r.getTextStyle().setFontFamily('Tajawal').setFontSize(size).setForegroundColor(color).setBold(!!bold);
+    r.getParagraphStyle().setParagraphAlignment(align || SlidesApp.ParagraphAlignment.END).setTextDirection(SlidesApp.TextDirection.RIGHT_TO_LEFT);
+    t.setContentAlignment(SlidesApp.ContentAlignment.MIDDLE); return t;
+  };
+  txt('تذكرة حجز', W - side, 215, side, 30, 16, C_SKY, false, SlidesApp.ParagraphAlignment.CENTER);
+  txt('{{code}}', W - side, 245, side, 50, 34, C_CREAM, true, SlidesApp.ParagraphAlignment.CENTER);
+  txt('{{branch}}', W - side, 300, side, 30, 13, C_SKY, false, SlidesApp.ParagraphAlignment.CENTER);
+  const keys = ['name', 'phone', 'date', 'time', 'guests', 'seat'];
+  const left = 30, colW = (W - side - 60) / 2, rowH = 100, top = 45;
+  keys.forEach((k, i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = left + (1 - col) * colW, y = top + row * rowH;
+    txt(TICKET_LABELS[k], x, y, colW - 10, 24, 13, C_SKY);
+    txt('{{' + k + '}}', x, y + 24, colW - 10, 40, 21, C_NAVY, true);
+  });
+  slide.insertLine(SlidesApp.LineCategory.STRAIGHT, left, H - 30, W - side - 30, H - 30).getLineFill().setSolidFill(C_GOLD);
+  deck.saveAndClose();
+  p.setProperty('TICKET_DECK', deck.getId());
+  p.setProperty('TICKET_SLIDE', slide.getObjectId());
+  Logger.log('Ticket design: https://docs.google.com/presentation/d/' + deck.getId() + '/edit');
+}
+
+// Makes a PNG of the ticket for one booking and returns a temporary public link to it (for the WhatsApp header).
+function ticketImage(r, name) {
+  const p = PropertiesService.getScriptProperties();
+  const id = p.getProperty('TICKET_DECK'), tpl = p.getProperty('TICKET_SLIDE');
+  if (!id || !tpl) return null;
+  const deck = SlidesApp.openById(id);
+  const base = deck.getSlideById(tpl); if (!base) return null;
+  const s = base.duplicate();
+  const c = cfg(); const b = c.branches.find(x => x.id === r.branch) || { name: {} };
+  const seats = { indoor: 'جلسات داخلية', outdoor: 'جلسات خارجية' };
+  const v = { code: r.code, branch: 'شاهان – ' + (b.name.ar || ''), name: name, phone: '+' + waPhone(r.phone), date: fmtDate(r.date, 'ar'), time: fmtTime(r.time, 'ar'), guests: String(r.guests), seat: seats[r.seat] || r.seat };
+  Object.keys(v).forEach(k => s.replaceAllText('{{' + k + '}}', v[k]));
+  deck.saveAndClose();
+  const res = UrlFetchApp.fetch('https://slides.googleapis.com/v1/presentations/' + id + '/pages/' + s.getObjectId() + '/thumbnail?thumbnailProperties.mimeType=PNG&thumbnailProperties.thumbnailSize=LARGE',
+    { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+  try { SlidesApp.openById(id).getSlideById(s.getObjectId()).remove(); } catch (e) {}
+  if (res.getResponseCode() !== 200) throw new Error('thumbnail ' + res.getResponseCode());
+  return JSON.parse(res.getContentText()).contentUrl;
+}
+function testTicket() { Logger.log(ticketImage({ code: 'S1A2B3', branch: 'b1', date: today(), time: '20:00', guests: 4, seat: 'indoor', phone: '0500000000' }, 'محمد')); }
+
+// Shows which WhatsApp accounts the saved token can use (never logs the token itself).
+function checkToken() {
+  const t = PropertiesService.getScriptProperties().getProperty('WA_TOKEN');
+  const r = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/debug_token?input_token=' + encodeURIComponent(t) + '&access_token=' + encodeURIComponent(t), { muteHttpExceptions: true });
+  const d = (JSON.parse(r.getContentText()).data) || {};
+  Logger.log(JSON.stringify({ valid: d.is_valid, app: d.app_id, type: d.type, expires: d.expires_at, scopes: d.scopes }));
 }
