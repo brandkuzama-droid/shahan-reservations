@@ -206,7 +206,7 @@ function waSend(to, name, lang, params) {
   });
   const c = res.getResponseCode();
   if (c >= 200 && c < 300) return 'sent';
-  let m = ''; try { m = JSON.parse(res.getContentText()).error.message; } catch (e) { m = res.getContentText().slice(0, 120); }
+  let m = ''; try { const e = JSON.parse(res.getContentText()).error; m = [e.code, e.error_subcode, e.message, e.error_data && e.error_data.details].filter(Boolean).join(' | '); } catch (e) { m = res.getContentText().slice(0, 200); }
   return 'error ' + c + ': ' + m;
 }
 // kind: confirmed | reminder | ready. Writes the result in the whatsapp column; never throws.
