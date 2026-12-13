@@ -332,11 +332,11 @@ function ticketImage(r, name) {
   const v = { code: r.code, branch: 'شاهان – ' + (b.name.ar || ''), name: name, phone: '+' + waPhone(r.phone), date: fmtDate(r.date, 'ar'), time: fmtTime(r.time, 'ar'), guests: String(r.guests), seat: seats[r.seat] || r.seat };
   Object.keys(v).forEach(k => s.replaceAllText('{{' + k + '}}', v[k]));
   deck.saveAndClose();
-  const res = UrlFetchApp.fetch('https://slides.googleapis.com/v1/presentations/' + id + '/pages/' + s.getObjectId() + '/thumbnail?thumbnailProperties.mimeType=PNG&thumbnailProperties.thumbnailSize=LARGE',
-    { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
-  try { SlidesApp.openById(id).getSlideById(s.getObjectId()).remove(); } catch (e) {}
-  if (res.getResponseCode() !== 200) throw new Error('thumbnail ' + res.getResponseCode());
-  return JSON.parse(res.getContentText()).contentUrl;
+  // Needs the Google Slides API advanced service (Services > Google Slides API, identifier "Slides").
+  let url = null;
+  try { url = Slides.Presentations.Pages.getThumbnail(id, s.getObjectId(), { 'thumbnailProperties.mimeType': 'PNG', 'thumbnailProperties.thumbnailSize': 'LARGE' }).contentUrl; }
+  finally { try { SlidesApp.openById(id).getSlideById(s.getObjectId()).remove(); } catch (e) {} }
+  return url;
 }
 function testTicket() { Logger.log(ticketImage({ code: 'S1A2B3', branch: 'b1', date: today(), time: '20:00', guests: 4, seat: 'indoor', phone: '0500000000' }, 'محمد')); }
 
