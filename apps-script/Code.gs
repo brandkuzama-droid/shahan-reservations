@@ -329,7 +329,7 @@ function ticketImage(r, name) {
   const s = base.duplicate();
   const c = cfg(); const b = c.branches.find(x => x.id === r.branch) || { name: {} };
   const seats = { indoor: 'جلسات داخلية', outdoor: 'جلسات خارجية' };
-  const v = { code: r.code, branch: 'شاهان – ' + (b.name.ar || ''), name: name, phone: '+' + waPhone(r.phone), date: fmtDate(r.date, 'ar'), time: fmtTime(r.time, 'ar'), guests: String(r.guests), seat: seats[r.seat] || r.seat };
+  const v = { code: r.code, branch: 'شاهان – ' + (b.name.ar || ''), name: name, phone: '\u202A+' + waPhone(r.phone) + '\u202C', date: fmtDate(r.date, 'ar'), time: fmtTime(r.time, 'ar'), guests: String(r.guests), seat: seats[r.seat] || r.seat };
   Object.keys(v).forEach(k => s.replaceAllText('{{' + k + '}}', v[k]));
   deck.saveAndClose();
   // Needs the Google Slides API advanced service (Services > Google Slides API, identifier "Slides").
