@@ -17,6 +17,9 @@ const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'gue
 const STATUSES = ['pending', 'confirmed', 'ready', 'seated', 'done', 'noshow', 'cancelled'];
 // WhatsApp message templates, created in Meta WhatsApp Manager in ar, en and ur (see WHATSAPP.md).
 const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_15min', ready: 'shahan_table_ready_5min', readyOld: 'shahan_table_ready' };
+// WhatsApp conversation log for the dashboard chat tab (one row per message, in or out).
+const MSHEET = 'Messages';
+const MHEAD = ['time', 'phone', 'code', 'dir', 'kind', 'text', 'status', 'wamid', 'name'];
 const REMIND_MIN = 15;   // reminder this many minutes before the booking
 const NOSHOW_MIN = 5;    // after "table ready", cancel if the guest has not arrived (status not seated) within this many minutes
 
@@ -104,6 +107,10 @@ function doGet(e) {
       if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
       return json({ ok: true, rows: rows().filter(r => r.date === q.date).map(r => Object.assign(pub(r), { name: r.name, phone: r.phone, notes: r.notes, created: r.created, ready_at: r.ready_at })) });
     }
+    if (q.a === 'chats') {
+      if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
+      return json({ ok: true, chats: chats() });
+    }
     return json({ ok: false, err: 'action' });
   } catch (err) { return json({ ok: false, err: String(err.message || err) }); }
 }
@@ -122,6 +129,11 @@ function doPost(e) {
       sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue('cancelled');
       return json({ ok: true });
     }
+    if (q.a === 'wa_in') {
+      const key = PropertiesService.getScriptProperties().getProperty('WH_KEY');
+      if (!key || q.key !== key) return json({ ok: false, err: 'key' });
+      return json(waInbound(q.body || {}));
+    }
     if (q.a === 'login') return json({ ok: pinOk(q.pin), err: pinOk(q.pin) ? '' : 'pin' });
     if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
     if (q.a === 'status') {
@@ -134,6 +146,13 @@ function doPost(e) {
         notify(Object.assign(r, { status: 'ready' }), 'ready');
       }
       return json({ ok: true });
+    }
+    if (q.a === 'reply') {
+      const to = waPhone(q.phone || ''); const text = String(q.text || '').trim().slice(0, 1500);
+      if (to.length < 8 || !text) return json({ ok: false, err: 'fill' });
+      const out = waText(to, text);
+      logMsg({ phone: to, code: q.code || '', dir: 'out', kind: 'reply', text, status: out.status, wamid: out.id });
+      return json({ ok: /^sent/.test(out.status), err: out.window ? 'window' : (/^sent/.test(out.status) ? '' : out.status) });
     }
     if (q.a === 'config') {
       const s = JSON.stringify(q.cfg || {});
@@ -196,6 +215,7 @@ function waPhone(p) {
   else if (/^5\d{8}$/.test(d)) d = '966' + d;
   return d;
 }
+let WA_LAST = '';   // id of the last message waSend sent, for delivery/read updates
 function waSend(to, name, lang, params, imageLink) {
   const p = PropertiesService.getScriptProperties();
   const token = p.getProperty('WA_TOKEN'), id = p.getProperty('WA_PHONE_ID');
@@ -209,7 +229,8 @@ function waSend(to, name, lang, params, imageLink) {
     })
   });
   const c = res.getResponseCode();
-  if (c >= 200 && c < 300) return 'sent';
+  WA_LAST = '';
+  if (c >= 200 && c < 300) { try { WA_LAST = JSON.parse(res.getContentText()).messages[0].id; } catch (e) {} return 'sent'; }
   let m = ''; try { const e = JSON.parse(res.getContentText()).error; m = [e.code, e.error_subcode, e.message, e.error_data && e.error_data.details].filter(Boolean).join(' | '); } catch (e) { m = res.getContentText().slice(0, 200); }
   return 'error ' + c + ': ' + m;
 }
@@ -225,6 +246,7 @@ function notify(r, kind) {
       let out = waSend(to, tpl, l, P(l), img);
       // No approved translation in this language yet: fall back to the Arabic template.
       if (l !== 'ar' && /^error/.test(out)) out = waSend(to, tpl, 'ar', P('ar'), img) + ' (ar)';
+      if (out !== 'off') logMsg({ phone: to, code: r.code, dir: 'out', kind: tpl, text: tplText(tpl, P('ar')) + (img ? '\n[🎟]' : ''), status: /^sent/.test(out) ? 'sent' : out, wamid: /^sent/.test(out) ? WA_LAST : '', name: nm });
       return out;
     };
     let out;
@@ -347,3 +369,108 @@ function checkToken() {
   const d = (JSON.parse(r.getContentText()).data) || {};
   Logger.log(JSON.stringify({ valid: d.is_valid, app: d.app_id, type: d.type, expires: d.expires_at, scopes: d.scopes }));
 }
+
+
+/* ---------- WhatsApp chat log (dashboard chat tab) ---------- */
+// The Arabic text of each template, filled in, as it appears in the chat log.
+function tplText(tpl, P) {
+  const f = {
+    shahan_booking_ticket: p => `أهلًا ${p[0]}، تم تأكيد حجزك في شاهان – ${p[1]}.\nرقم الحجز: ${p[2]}\nتذكرتك مرفقة، نتشرف بزيارتك.`,
+    shahan_booking_confirmed: p => `تم تأكيد حجزك يا ${p[0]} في شاهان – ${p[1]}\n${p[2]} · ${p[3]} · ${p[4]} أشخاص\nرقم الحجز: ${p[5]}`,
+    shahan_reminder_15min: p => `تذكير يا ${p[0]}: موعد حجزك الساعة ${p[1]} في شاهان – ${p[2]}، بعد 15 دقيقة. بانتظارك!`,
+    shahan_table_ready_5min: p => `يا هلا ${p[0]}، طاولتك جاهزة في شاهان – ${p[1]}.\nرقم الحجز: ${p[2]}\nنرجو الحضور خلال 5 دقائق، وبعدها يُلغى الحجز تلقائيًا.`,
+    shahan_table_ready: p => `يا هلا ${p[0]}، طاولتك جاهزة في شاهان – ${p[1]}.`
+  }[tpl];
+  return f ? f(P) : tpl + ': ' + P.join(' · ');
+}
+function msheet() {
+  const ss = book_(); let sh = ss.getSheetByName(MSHEET);
+  if (!sh) {
+    sh = ss.insertSheet(MSHEET);
+    sh.getRange(1, 1, 1, MHEAD.length).setValues([MHEAD]).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.getRange('A:I').setNumberFormat('@');
+  }
+  return sh;
+}
+function logMsg(m) {
+  try {
+    const row = MHEAD.map(h => h === 'time' ? (m.time || new Date().toISOString()) : String(m[h] == null ? '' : m[h]));
+    row[MHEAD.indexOf('text')] = clean(row[MHEAD.indexOf('text')], 2000).replace(/^'/, '\u200B');
+    const sh = msheet(); sh.getRange(sh.getLastRow() + 1, 1, 1, MHEAD.length).setNumberFormat('@').setValues([row]);
+  } catch (e) {}
+}
+// Free-form text reply. WhatsApp only allows it within 24 hours of the customer's last message.
+function waText(to, body) {
+  const p = PropertiesService.getScriptProperties();
+  const token = p.getProperty('WA_TOKEN'), id = p.getProperty('WA_PHONE_ID');
+  if (!token || !id) return { status: 'off' };
+  const res = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + id + '/messages', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + token },
+    payload: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'text', text: { body } })
+  });
+  const c = res.getResponseCode(); let d = {}; try { d = JSON.parse(res.getContentText()); } catch (e) {}
+  if (c >= 200 && c < 300) return { status: 'sent', id: (d.messages && d.messages[0] && d.messages[0].id) || '' };
+  const e = d.error || {};
+  return { status: 'error ' + c + ': ' + [e.code, e.message].filter(Boolean).join(' | '), window: e.code === 131047 };
+}
+// Meta webhook body (forwarded by the webhook relay): incoming messages and delivery/read receipts.
+function waInbound(body) {
+  const mine = PropertiesService.getScriptProperties().getProperty('WA_PHONE_ID');
+  let n = 0;
+  (body.entry || []).forEach(en => (en.changes || []).forEach(ch => {
+    const v = ch.value || {};
+    if (mine && v.metadata && v.metadata.phone_number_id && v.metadata.phone_number_id !== mine) return; // another number in the same account
+    const names = {}; (v.contacts || []).forEach(c => names[c.wa_id] = c.profile && c.profile.name);
+    (v.messages || []).forEach(m => {
+      const text = m.text ? m.text.body : m.button ? m.button.text : m.interactive ? JSON.stringify(m.interactive).slice(0, 200) : '[' + m.type + ']';
+      const at = m.timestamp ? new Date(+m.timestamp * 1000).toISOString() : '';
+      logMsg({ time: at, phone: m.from, code: lastCode(m.from), dir: 'in', kind: m.type, text, status: 'received', wamid: m.id, name: names[m.from] || '' });
+      n++;
+    });
+    (v.statuses || []).forEach(st => {
+      const rank = { sent: 1, delivered: 2, read: 3, failed: 4 };
+      const cell = msheet().getRange('H:H').createTextFinder(st.id).matchEntireCell(true).findNext();
+      if (!cell) return;
+      const sc = msheet().getRange(cell.getRow(), MHEAD.indexOf('status') + 1);
+      const cur = sc.getValue();
+      if ((rank[st.status] || 0) > (rank[cur] || 0)) sc.setValue(st.status === 'failed' && st.errors ? 'failed: ' + (st.errors[0].title || st.errors[0].code) : st.status);
+    });
+  }));
+  return { ok: true, n };
+}
+function lastCode(phone) {
+  const r = rows().filter(x => waPhone(x.phone) === phone).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).pop();
+  return r ? r.code : '';
+}
+// Conversations for the dashboard: one per customer number, with their bookings and the last 60 messages.
+function chats() {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const from = Utilities.formatDate(new Date(Date.now() - 864e5), TZ, 'yyyy-MM-dd');
+  const C = {};
+  const conv = ph => C[ph] = C[ph] || { phone: ph, name: '', bookings: [], msgs: [], last: '' };
+  rows().forEach(r => {
+    const ph = waPhone(r.phone); if (!ph) return;
+    if (r.date < from && !(r.created && r.created >= since.slice(0, 10))) return;
+    const c = conv(ph); c.name = String(r.name).replace(/^'/, '');
+    c.bookings.push({ code: r.code, date: r.date, time: r.time, guests: r.guests, seat: r.seat, status: r.status, branch: r.branch });
+    let t = ''; try { t = Utilities.parseDate(r.created, TZ, 'yyyy-MM-dd HH:mm').toISOString(); } catch (e) {} if (t > c.last) c.last = t;
+  });
+  const sh = msheet();
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, MHEAD.length).getDisplayValues().forEach(v => {
+    const m = {}; MHEAD.forEach((h, i) => m[h] = v[i]);
+    if (m.time < since || !m.phone) return;
+    const c = conv(m.phone); if (!c.name && m.name) c.name = m.name;
+    c.msgs.push({ time: m.time, dir: m.dir, kind: m.kind, text: m.text, status: m.status, code: m.code });
+    if (m.time > c.last) c.last = m.time;
+  });
+  return Object.keys(C).map(k => { const c = C[k]; c.msgs = c.msgs.slice(-60); c.bookings = c.bookings.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(-5); return c; })
+    .sort((a, b) => b.last.localeCompare(a.last)).slice(0, 150);
+}
+// Run once: creates the shared key the webhook relay uses (shown in the log; also set it in the relay).
+function setupChat() {
+  msheet();
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('WH_KEY')) p.setProperty('WH_KEY', Utilities.getUuid().replace(/-/g, ''));
+  Logger.log('Messages sheet ready. Webhook relay key (WH_KEY) is in Project Settings > Script Properties.');
+}
+function testChats() { const c = chats(); Logger.log(c.length + ' conversations; first: ' + JSON.stringify(c[0] || {}).slice(0, 1500)); }
