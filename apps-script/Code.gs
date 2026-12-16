@@ -424,7 +424,7 @@ function waInbound(body) {
   let n = 0;
   (body.entry || []).forEach(en => (en.changes || []).forEach(ch => {
     const v = ch.value || {};
-    if (mine && v.metadata && v.metadata.phone_number_id && v.metadata.phone_number_id !== mine) return; // another number in the same account
+    if (!mine || !v.metadata || v.metadata.phone_number_id !== mine) return; // another number in the same account, or no sender number set
     const names = {}; (v.contacts || []).forEach(c => names[c.wa_id] = c.profile && c.profile.name);
     (v.messages || []).forEach(m => {
       const text = m.text ? m.text.body : m.button ? m.button.text : m.interactive ? JSON.stringify(m.interactive).slice(0, 200) : '[' + m.type + ']';
@@ -479,3 +479,9 @@ function setupChat() {
   Logger.log('Messages sheet ready. Webhook relay key (WH_KEY) is in Project Settings > Script Properties.');
 }
 function testChats() { const c = chats(); Logger.log(c.length + ' conversations; first: ' + JSON.stringify(c[0] || {}).slice(0, 1500)); }
+// Stops all WhatsApp sending: removes the sender number (kept as WA_PHONE_ID_OLD). To resume, set WA_PHONE_ID to the new number's ID.
+function stopWhatsApp() {
+  const p = PropertiesService.getScriptProperties(); const id = p.getProperty('WA_PHONE_ID');
+  if (id) { p.setProperty('WA_PHONE_ID_OLD', id); p.deleteProperty('WA_PHONE_ID'); }
+  Logger.log('WA_PHONE_ID now: ' + (p.getProperty('WA_PHONE_ID') || 'none') + ' | old: ' + p.getProperty('WA_PHONE_ID_OLD'));
+}
