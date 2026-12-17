@@ -502,3 +502,30 @@ function stopWhatsApp() {
   if (id) { p.setProperty('WA_PHONE_ID_OLD', id); p.deleteProperty('WA_PHONE_ID'); }
   Logger.log('WA_PHONE_ID now: ' + (p.getProperty('WA_PHONE_ID') || 'none') + ' | old: ' + p.getProperty('WA_PHONE_ID_OLD'));
 }
+
+/* ---------- WhatsApp sender number ---------- */
+const WABA_ID = '861362143321841';
+function waApi(method, path, body) {
+  const t = PropertiesService.getScriptProperties().getProperty('WA_TOKEN');
+  const o = { method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t } };
+  if (body) { o.contentType = 'application/json'; o.payload = JSON.stringify(body); }
+  return JSON.parse(UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + path, o).getContentText());
+}
+// Read-only: the account's numbers and what each one still needs.
+function checkNumbers() {
+  const r = waApi('get', WABA_ID + '/phone_numbers?fields=id,display_phone_number,verified_name,status,code_verification_status,name_status,platform_type');
+  Logger.log(r.error ? 'error: ' + r.error.code + ' | ' + r.error.message : JSON.stringify(r.data, null, 1));
+  return r.data || [];
+}
+// Turns on the one verified number that is not connected yet, and makes it Shahan's sender.
+// Registering sets the number's two-step PIN: taken from the WA_PIN script property, or made here and saved there (never logged).
+function connectNumber() {
+  const n = checkNumbers().filter(x => x.status !== 'CONNECTED' && x.code_verification_status === 'VERIFIED');
+  if (n.length !== 1) { Logger.log('Nothing done: expected one verified, unconnected number, found ' + n.length); return; }
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('WA_PIN')) p.setProperty('WA_PIN', String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000));
+  const r = waApi('post', n[0].id + '/register', { messaging_product: 'whatsapp', pin: p.getProperty('WA_PIN') });
+  if (!r.success) { Logger.log('register failed: ' + JSON.stringify(r.error || r)); return; }
+  p.setProperty('WA_PHONE_ID', n[0].id);
+  Logger.log('Connected ' + n[0].display_phone_number + '; WA_PHONE_ID = ' + n[0].id);
+}
