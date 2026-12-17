@@ -16,7 +16,7 @@ const SHEET = 'Bookings';
 const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status', 'lang', 'reminded', 'whatsapp', 'ready_at'];
 const STATUSES = ['pending', 'confirmed', 'ready', 'seated', 'done', 'noshow', 'cancelled'];
 // WhatsApp message templates, created in Meta WhatsApp Manager in ar, en and ur (see WHATSAPP.md).
-const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_15min', ready: 'shahan_table_ready_5min', readyOld: 'shahan_table_ready' };
+const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_15min', ready: 'shahan_table_ready_5min', readyOld: 'shahan_table_ready', staff: 'shahan_new_booking' };
 // WhatsApp conversation log for the dashboard chat tab (one row per message, in or out).
 const MSHEET = 'Messages';
 const MHEAD = ['time', 'phone', 'code', 'dir', 'kind', 'text', 'status', 'wamid', 'name'];
@@ -108,7 +108,7 @@ function doGet(e) {
     }
     if (q.a === 'admin') {
       if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
-      return json({ ok: true, rows: rows().filter(r => r.date === q.date).map(r => Object.assign(pub(r), { name: r.name, phone: r.phone, notes: r.notes, created: r.created, ready_at: r.ready_at, ready_sent: readySent(r) })) });
+      return json({ ok: true, staff: staffPhones().join(', '), rows: rows().filter(r => r.date === q.date).map(r => Object.assign(pub(r), { name: r.name, phone: r.phone, notes: r.notes, created: r.created, ready_at: r.ready_at, ready_sent: readySent(r) })) });
     }
     if (q.a === 'chats') {
       if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
@@ -150,6 +150,13 @@ function doPost(e) {
         return json({ ok: true, sent: /^sent/.test(out) });
       }
       return json({ ok: true });
+    }
+    if (q.a === 'staff') {
+      // Numbers that get a WhatsApp message for every new booking (up to 3). Kept out of the public config.
+      const list = String(q.phones || '').split(/[,،;\n]+/).map(waPhone).filter(Boolean);
+      if (list.length > 3 || list.some(p => !/^\d{11,15}$/.test(p))) return json({ ok: false, err: 'phone' });
+      PropertiesService.getScriptProperties().setProperty('STAFF_PHONES', list.join(','));
+      return json({ ok: true, staff: list.join(', ') });
     }
     if (q.a === 'reply') {
       const to = waPhone(q.phone || ''); const text = String(q.text || '').trim().slice(0, 1500);
@@ -203,6 +210,7 @@ function book(q) {
   const sh = sheet(); const at = sh.getLastRow() + 1;
   sh.getRange(at, 1, 1, HEAD.length).setNumberFormat('@').setValues([row]);
   notify({ _row: at, code, branch: b.id, date: q.date, time: q.time, seat, guests, name, phone, lang }, 'confirmed');
+  notifyStaff({ code, date: q.date, time: q.time, seat, guests, name, phone });
   return { ok: true, booking: { code, token, branch: b.id, date: q.date, time: q.time, seat, guests, status: 'confirmed' } };
 }
 
@@ -268,6 +276,15 @@ function notify(r, kind) {
     if (out !== 'off' && r._row) sheet().getRange(r._row, HEAD.indexOf('whatsapp') + 1).setValue(kind + ': ' + out);
     return out;
   } catch (err) { return 'error: ' + err; }
+}
+const staffPhones = () => String(PropertiesService.getScriptProperties().getProperty('STAFF_PHONES') || '').split(',').filter(Boolean);
+// New-booking alert to the staff numbers. Never throws, so it cannot break a booking; failures show in the execution log.
+function notifyStaff(r) {
+  try {
+    const one = s => String(s).replace(/^'/, '').replace(/\s+/g, ' ').trim();
+    const P = [r.code, one(r.name), '+' + waPhone(r.phone), fmtDate(r.date, 'ar') + ' ' + fmtTime(r.time, 'ar'), String(r.guests), r.seat === 'outdoor' ? 'خارجية' : 'داخلية'];
+    staffPhones().forEach(to => { const out = waSend(to, TPL.staff, 'ar', P); if (!/^(sent|off)/.test(out)) console.error('staff alert: ' + out); });
+  } catch (err) { console.error('staff alert: ' + err); }
 }
 // Booking start as a real time: times after midnight belong to the night of the booking date.
 function startOf(b, r) {
