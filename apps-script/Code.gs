@@ -578,3 +578,11 @@ function testDelivery() {
   const id = waMedia(ticketImage(r, r.name)); Logger.log('uploaded image: ' + !!id);
   Logger.log('ticket: ' + waSend(to, TPL.ticket, 'ar', [r.name, br, r.code], id) + ' ' + WA_LAST);
 }
+// Registers the current sender number again with the saved PIN (Meta allows 10 tries per 72 hours), then sends the two test messages.
+function reconnectNumber() {
+  const p = PropertiesService.getScriptProperties(); const id = p.getProperty('WA_PHONE_ID');
+  if (!id || !p.getProperty('WA_PIN')) { Logger.log('No number or PIN saved'); return; }
+  const r = waApi('post', id + '/register', { messaging_product: 'whatsapp', pin: p.getProperty('WA_PIN') });
+  Logger.log('register: ' + JSON.stringify(r.error || r));
+  if (r.success) { Utilities.sleep(5000); testDelivery(); }
+}
