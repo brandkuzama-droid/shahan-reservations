@@ -504,18 +504,27 @@ function stopWhatsApp() {
 }
 
 /* ---------- WhatsApp sender number ---------- */
-const WABA_ID = '861362143321841';
 function waApi(method, path, body) {
   const t = PropertiesService.getScriptProperties().getProperty('WA_TOKEN');
   const o = { method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t } };
   if (body) { o.contentType = 'application/json'; o.payload = JSON.stringify(body); }
   return JSON.parse(UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + path, o).getContentText());
 }
-// Read-only: the account's numbers and what each one still needs.
+// Read-only: what the saved token can reach, and the state of each number there (never logs the token).
 function checkNumbers() {
-  const r = waApi('get', WABA_ID + '/phone_numbers?fields=id,display_phone_number,verified_name,status,code_verification_status,name_status,platform_type');
-  Logger.log(r.error ? 'error: ' + r.error.code + ' | ' + r.error.message : JSON.stringify(r.data, null, 1));
-  return r.data || [];
+  const t = encodeURIComponent(PropertiesService.getScriptProperties().getProperty('WA_TOKEN'));
+  const d = waApi('get', 'debug_token?input_token=' + t).data || {};
+  const g = d.granular_scopes || [];
+  Logger.log(JSON.stringify({ valid: d.is_valid, app: d.app_id, expires: d.expires_at, scopes: d.scopes, access: g }));
+  const ids = {}; g.filter(x => /^whatsapp/.test(x.scope)).forEach(x => (x.target_ids || []).forEach(id => ids[id] = 1));
+  let out = [];
+  Object.keys(ids).forEach(id => {
+    const w = waApi('get', id + '?fields=id,name');
+    const r = waApi('get', id + '/phone_numbers?fields=id,display_phone_number,verified_name,status,code_verification_status,name_status,platform_type');
+    Logger.log((w.name || id) + ' (' + id + '): ' + (r.error ? 'error ' + r.error.code + ' | ' + r.error.message : JSON.stringify(r.data, null, 1)));
+    out = out.concat(r.data || []);
+  });
+  return out;
 }
 // Turns on the one verified number that is not connected yet, and makes it Shahan's sender.
 // Registering sets the number's two-step PIN: taken from the WA_PIN script property, or made here and saved there (never logged).
