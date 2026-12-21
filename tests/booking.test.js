@@ -5,7 +5,7 @@ const mk=()=>{const d=[];const sh={appendRow:r=>{d.push(r.slice())},getLastRow:(
 const sheets={};const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>sheets[n]=mk()};
 const props={PIN:'1'};const fmt=(d,tz,f)=>{const x=new Date(d.getTime()+3*36e5).toISOString();return f==='yyyy-MM-dd'?x.slice(0,10):f==='HH:mm'?x.slice(11,16):x.slice(0,16).replace('T',' ')};
 const env={SpreadsheetApp:{flush(){},openById:()=>ss,getActive:()=>ss},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}),MimeType:{}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){if(props.BUSY)throw new Error('lock busy')},releaseLock(){}})},Utilities:{parseDate:s=>new Date(s.replace(' ','T')+':00+03:00'),getUuid:()=>crypto.randomUUID(),formatDate:fmt},Logger:{log(){}}};
-const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD,notifyStaff,notify}')(...Object.values(env));f.setup();
+const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD,notifyStaff,notify,useMapTemplates}')(...Object.values(env));f.setup();
 const post=b=>f.doPost({postData:{contents:JSON.stringify(b)}});const day=fmt(new Date(Date.now()+864e5),'','yyyy-MM-dd');
 const r=post({a:'book',branch:'b1',date:day,time:'20:00',seat:'outdoor',guests:3,name:'Test',phone:'0500000000',notes:'n',lang:'ar'});
 console.log('book',r.ok,r.err||'');if(!r.ok)process.exit(1);
@@ -40,5 +40,12 @@ f.notify(nb,'reminder');props.WA_MAP='1';f.notify(nb,'reminder');bad=true;const 
 console.log('map button:',used.join(' '),last);
 if(used.join()!=='shahan_reminder_15min,shahan_reminder_map,shahan_reminder_map,shahan_reminder_15min'||last!=='sent'){console.log('FAIL map');process.exit(1)}
 if(!JSON.stringify(f.doGet({parameter:{a:'chats',pin:'1'}})).includes('التوجه للموقع')){console.log('FAIL map text in chat');process.exit(1)}
+// The switch turns on only when both are approved.
+const meta=(a,b)=>{globalThis.UrlFetchApp.fetch=()=>({getResponseCode:()=>200,getContentText:()=>JSON.stringify({data:[{name:'shahan_ticket_map',status:a,category:'UTILITY'},{name:'shahan_reminder_map',status:b,category:'UTILITY'}]})});delete props.WA_MAP;f.useMapTemplates();return props.WA_MAP==='1'};
+const half=meta('PENDING','APPROVED'),both=meta('APPROVED','APPROVED');console.log('switch: one approved',half,'both',both);
+if(half||!both){console.log('FAIL switch');process.exit(1)}
+// The every-minute job checks by itself, only on the tenth minutes.
+delete props.WA_MAP;const gm=Date.prototype.getMinutes;Date.prototype.getMinutes=()=>7;f.sendReminders();const at7=props.WA_MAP;Date.prototype.getMinutes=()=>10;f.sendReminders();const at10=props.WA_MAP;Date.prototype.getMinutes=gm;
+console.log('auto check: minute 7',at7==='1','minute 10',at10==='1');if(at7==='1'||at10!=='1'){console.log('FAIL auto check');process.exit(1)}
 delete props.WA_MAP;delete props.WA_TOKEN;
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));

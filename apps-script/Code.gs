@@ -360,6 +360,10 @@ function sendReminders() {
       notify(r, 'reminder');
     });
   } finally { lock.releaseLock(); }
+  // After the lock, so waiting on Meta never holds up a booking: every 10 minutes until the map button is on.
+  if (new Date().getMinutes() % 10 === 0 && PropertiesService.getScriptProperties().getProperty('WA_MAP') !== '1') {
+    try { useMapTemplates(); } catch (e) { console.error('map templates: ' + e); }
+  }
 }
 function installTriggers() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'sendReminders').forEach(t => ScriptApp.deleteTrigger(t));
