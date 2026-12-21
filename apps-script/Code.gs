@@ -585,6 +585,16 @@ function testDelivery() {
   const id = waMedia(ticketImage(r, r.name)); Logger.log('uploaded image: ' + !!id);
   Logger.log('ticket: ' + waSend(to, TPL.ticket, 'ar', [r.name, br, r.code], id) + ' ' + WA_LAST);
 }
+// Run once per Meta app: lets the app receive this account's messages and delivery reports, then sends one logged test message.
+function linkWebhook() {
+  Logger.log('subscribe: ' + JSON.stringify(waApi('post', WABA_ID + '/subscribed_apps')));
+  Logger.log('apps: ' + JSON.stringify(waApi('get', WABA_ID + '/subscribed_apps')));
+  const r = rows().filter(x => /^اختبار/.test(x.name)).pop(); if (!r) return;
+  const to = waPhone(r.phone), P = [r.name, cfg().branches[0].name.ar, fmtDate(r.date, 'ar'), fmtTime(r.time, 'ar'), String(r.guests), r.code];
+  const out = waSend(to, TPL.confirmed, 'ar', P);
+  logMsg({ phone: to, code: r.code, dir: 'out', kind: TPL.confirmed, text: tplText(TPL.confirmed, P), status: /^sent/.test(out) ? 'sent' : out, wamid: WA_LAST, name: r.name });
+  Logger.log('test message: ' + out);
+}
 // Registers the current sender number again with the saved PIN (Meta allows 10 tries per 72 hours), then sends the two test messages.
 function reconnectNumber() {
   const p = PropertiesService.getScriptProperties(); const id = p.getProperty('WA_PHONE_ID');
