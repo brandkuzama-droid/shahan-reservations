@@ -504,6 +504,8 @@ function stopWhatsApp() {
 }
 
 /* ---------- WhatsApp sender number ---------- */
+// Messaging account ID as shown in the Shahan Bookings app (WhatsApp > API Setup). Meta gives each app its own ID for the same account.
+const WABA_ID = '1490831692375472';
 function waApi(method, path, body) {
   const t = PropertiesService.getScriptProperties().getProperty('WA_TOKEN');
   const o = { method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t } };
@@ -516,7 +518,7 @@ function checkNumbers() {
   const d = waApi('get', 'debug_token?input_token=' + t).data || {};
   const g = d.granular_scopes || [];
   Logger.log(JSON.stringify({ valid: d.is_valid, app: d.app_id, expires: d.expires_at, scopes: d.scopes, access: g }));
-  const ids = {}; g.filter(x => /^whatsapp/.test(x.scope)).forEach(x => (x.target_ids || []).forEach(id => ids[id] = 1));
+  const ids = { [WABA_ID]: 1 }; g.filter(x => /^whatsapp/.test(x.scope)).forEach(x => (x.target_ids || []).forEach(id => ids[id] = 1));
   let out = [];
   Object.keys(ids).forEach(id => {
     const w = waApi('get', id + '?fields=id,name');
