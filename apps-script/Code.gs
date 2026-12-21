@@ -13,10 +13,10 @@ const TZ = 'Asia/Riyadh';
 const SHEET_ID = '1TvtR5t8U55qsHA6UmzbOM6UF5L-Fiy6tB48o3KZOcaA';
 const book_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
 const SHEET = 'Bookings';
-const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status', 'lang', 'reminded', 'whatsapp', 'ready_at'];
+const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status', 'lang', 'reminded', 'whatsapp', 'ready_at', 'offer_sent'];
 const STATUSES = ['pending', 'confirmed', 'ready', 'seated', 'done', 'noshow', 'cancelled'];
 // WhatsApp message templates, created in Meta WhatsApp Manager in ar, en and ur (see WHATSAPP.md).
-const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_15min', ready: 'shahan_table_ready_5min', readyOld: 'shahan_table_ready', staff: 'shahan_new_booking', ticketMap: 'shahan_ticket_map', reminderMap: 'shahan_reminder_map' };
+const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_15min', ready: 'shahan_table_ready_5min', readyOld: 'shahan_table_ready', staff: 'shahan_new_booking', ticketMap: 'shahan_ticket_map', reminderMap: 'shahan_reminder_map', offer: 'shahan_offer' };
 // WhatsApp conversation log for the dashboard chat tab (one row per message, in or out).
 const MSHEET = 'Messages';
 const MHEAD = ['time', 'phone', 'code', 'dir', 'kind', 'text', 'status', 'wamid', 'name'];
@@ -115,6 +115,11 @@ function doGet(e) {
         .forEach(r => { const k = (r.seat || 'indoor') + '@' + r.time; tb[k] = (tb[k] || 0) + 1; });
       return json({ ok: true, tb });
     }
+    if (q.a === 'offer') {
+      if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
+      const o = bannerMeta('offer');
+      return json({ ok: true, banner: o, img: bannerImg(o, 'offer'), ready: offerReady(), sent: o ? rows().filter(r => String(r.offer_sent).indexOf(o.id + ' ') === 0).length : 0 });
+    }
     if (q.a === 'mine') {
       const want = {}; String(q.codes || '').split(',').slice(0, 50).forEach(p => { const [c, t] = p.split(':'); if (c && t) want[c] = t; });
       return json({ ok: true, items: rows().filter(r => want[r.code] && want[r.code] === r.token).map(pub) });
@@ -195,7 +200,7 @@ function write(q, later) {
     logMsg({ phone: to, code: q.code || '', dir: 'out', kind: 'reply', text, status: out.status, wamid: out.id });
     return json({ ok: /^sent/.test(out.status), err: out.window ? 'window' : (/^sent/.test(out.status) ? '' : out.status) });
   }
-  if (q.a === 'banner') return json(saveBanner(q.banner || {}));
+  if (q.a === 'banner' || q.a === 'offer') return json(saveBanner(q.banner || {}, q.a));
   if (q.a === 'config') {
     const s = JSON.stringify(q.cfg || {});
     if (!q.cfg || !Array.isArray(q.cfg.branches) || s.length > 8500) return json({ ok: false, err: 'config' });
@@ -205,23 +210,23 @@ function write(q, later) {
   return json({ ok: false, err: 'action' });
 }
 
-/* ---------- promo banner on the booking page ---------- */
-// Texts, dates and link live in the BANNER property; the picture (a data URL) is split over the cells of its own sheet.
-const BSHEET = 'Banner', BIMG_MAX = 400000, BCELL = 45000;
-function bannerMeta() { const s = PropertiesService.getScriptProperties().getProperty('BANNER'); return s ? JSON.parse(s) : null; }
+/* ---------- promo banner on the booking page, and the WhatsApp offer (same shape) ---------- */
+// Texts, dates and link live in a property; the picture (a data URL) is split over the cells of its own sheet.
+const PROMO = { banner: ['BANNER', 'Banner'], offer: ['OFFER', 'Offer'] }, BIMG_MAX = 400000, BCELL = 45000;
+function bannerMeta(k) { const s = PropertiesService.getScriptProperties().getProperty(PROMO[k || 'banner'][0]); return s ? JSON.parse(s) : null; }
 function bannerLive(b) { const d = today(); return !!b && !!b.on && (!b.from || b.from <= d) && (!b.until || d <= b.until); }
-function bannerImg(b) {
+function bannerImg(b, k) {
   if (!b || !b.v) return '';
-  const sh = book_().getSheetByName(BSHEET); if (!sh || sh.getLastRow() < 2) return '';
+  const sh = book_().getSheetByName(PROMO[k || 'banner'][1]); if (!sh || sh.getLastRow() < 2) return '';
   const c = sh.getRange(1, 1, sh.getLastRow(), 1).getDisplayValues().map(r => r[0]);
   return c[0] === b.v ? c.slice(1).map(x => x.slice(1)).join('') : '';
 }
 // img: left out = keep the current picture, '' = remove it, a data URL = replace it.
-function saveBanner(n) {
-  const old = bannerMeta() || {}, L = ['ar', 'en', 'ur'];
+function saveBanner(n, k) {
+  const old = bannerMeta(k) || {}, L = ['ar', 'en', 'ur'];
   const txt = (o, max) => L.reduce((a, l) => { a[l] = String((o || {})[l] || '').trim().slice(0, max); return a; }, {});
   const day = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '';
-  const b = { on: !!n.on, title: txt(n.title, 80), text: txt(n.text, 200), link: String(n.link || '').trim(), from: day(n.from), until: day(n.until), v: old.v || '', w: old.w || 0, h: old.h || 0 };
+  const b = { on: !!n.on, title: txt(n.title, 80), text: txt(n.text, k === 'offer' ? 300 : 200), link: String(n.link || '').trim(), from: day(n.from), until: day(n.until), v: old.v || '', w: old.w || 0, h: old.h || 0 };
   if (b.link && (b.link.length > 500 || !/^https?:\/\/[^\s"'<>]+$/i.test(b.link))) return { ok: false, err: 'link' };
   if (b.from && b.until && b.until < b.from) return { ok: false, err: 'dates' };
   const img = n.img;
@@ -231,14 +236,17 @@ function saveBanner(n) {
     if (b.w < 1 || b.h < 1) return { ok: false, err: 'img' };
     b.v = Utilities.getUuid().slice(0, 8) + 'v';
   } else if (img === '') { b.v = ''; b.w = b.h = 0; }
-  if (b.on && !b.v && !b.title.ar && !b.text.ar) return { ok: false, err: 'empty' };
+  if (k === 'offer') {
+    if (b.on && (!b.v || !b.title.ar || !b.text.ar)) return { ok: false, err: 'need' };
+    b.id = old.id && (old.title || {}).ar === b.title.ar ? old.id : 'o' + Utilities.getUuid().slice(0, 8); // a new title is a new offer, counted on its own
+  } else if (b.on && !b.v && !b.title.ar && !b.text.ar) return { ok: false, err: 'empty' };
   if (img) {
-    const ss = book_(), sh = ss.getSheetByName(BSHEET) || ss.insertSheet(BSHEET), cells = [[b.v]];
+    const ss = book_(), sh = ss.getSheetByName(PROMO[k][1]) || ss.insertSheet(PROMO[k][1]), cells = [[b.v]];
     for (let i = 0; i < img.length; i += BCELL) cells.push(['.' + img.slice(i, i + BCELL)]); // the dot keeps a cell from being read as a formula
     sh.clearContents();
     sh.getRange(1, 1, cells.length, 1).setNumberFormat('@').setValues(cells);
   }
-  PropertiesService.getScriptProperties().setProperty('BANNER', JSON.stringify(b));
+  PropertiesService.getScriptProperties().setProperty(PROMO[k][0], JSON.stringify(b));
   return { ok: true, banner: b };
 }
 
@@ -295,12 +303,14 @@ function waPhone(p) {
 let WA_LAST = '';   // id of the last message waSend sent, for delivery/read updates
 // Uploads the picture to WhatsApp and returns its media id. A link that Meta cannot open fails silently after "sent"; an upload fails here, where we can fall back to text.
 function waMedia(url) {
+  if (!url || !PropertiesService.getScriptProperties().getProperty('WA_PHONE_ID')) return null;
+  return waUpload(UrlFetchApp.fetch(url).getBlob().setContentType('image/png').setName('ticket.png'), 'image/png');
+}
+function waUpload(blob, type) {
   const p = PropertiesService.getScriptProperties(); const id = p.getProperty('WA_PHONE_ID');
-  if (!id || !url) return null;
-  const blob = UrlFetchApp.fetch(url).getBlob().setContentType('image/png').setName('ticket.png');
   const res = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + id + '/media', {
     method: 'post', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + p.getProperty('WA_TOKEN') },
-    payload: { messaging_product: 'whatsapp', type: 'image/png', file: blob }
+    payload: { messaging_product: 'whatsapp', type, file: blob }
   });
   const d = JSON.parse(res.getContentText());
   if (!d.id) throw new Error('media: ' + res.getContentText().slice(0, 300));
@@ -409,6 +419,7 @@ function sendReminders() {
   if (new Date().getMinutes() % 10 === 0 && PropertiesService.getScriptProperties().getProperty('WA_MAP') !== '1') {
     try { useMapTemplates(); } catch (e) { console.error('map templates: ' + e); }
   }
+  try { if (new Date().getMinutes() % 10 === 5 && !offerReady() && bannerMeta('offer')) useOfferTemplate(); sendOffers(); } catch (e) { console.error('offers: ' + e); }
 }
 function installTriggers() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'sendReminders').forEach(t => ScriptApp.deleteTrigger(t));
@@ -499,6 +510,7 @@ function tplText(tpl, P) {
     shahan_booking_confirmed: p => `تم تأكيد حجزك يا ${p[0]} في شاهان – ${p[1]}\n${p[2]} · ${p[3]} · ${p[4]} أشخاص\nرقم الحجز: ${p[5]}`,
     shahan_reminder_15min: p => `تذكير يا ${p[0]}: موعد حجزك الساعة ${p[1]} في شاهان – ${p[2]}، بعد 15 دقيقة. بانتظارك!`,
     shahan_table_ready_5min: p => `يا هلا ${p[0]}، طاولتك جاهزة في شاهان – ${p[1]}.\nرقم الحجز: ${p[2]}\nنرجو الحضور خلال 5 دقائق، وبعدها يُلغى الحجز تلقائيًا.`,
+    shahan_offer: p => OFFER_TEXT.replace(/{{(\d)}}/g, (_, i) => p[i - 1]) + '\n[' + OFFER_BTN + ']',
     shahan_ticket_map: p => MAP_TEXT.ticket.replace(/{{(\d)}}/g, (_, i) => p[i - 1]) + '\n[' + MAP_BTN + ']',
     shahan_reminder_map: p => MAP_TEXT.reminder.replace(/{{(\d)}}/g, (_, i) => p[i - 1]) + '\n[' + MAP_BTN + ']',
     shahan_table_ready: p => `يا هلا ${p[0]}، طاولتك جاهزة في شاهان – ${p[1]}.`
@@ -547,6 +559,7 @@ function waInbound(body) {
       const text = m.text ? m.text.body : m.button ? m.button.text : m.interactive ? JSON.stringify(m.interactive).slice(0, 200) : '[' + m.type + ']';
       const at = m.timestamp ? new Date(+m.timestamp * 1000).toISOString() : '';
       logMsg({ time: at, phone: m.from, code: lastCode(m.from), dir: 'in', kind: m.type, text, status: 'received', wamid: m.id, name: names[m.from] || '' });
+      if (OPTOUT.test(text)) optOut(m.from);
       n++;
     });
     (v.statuses || []).forEach(st => {
@@ -656,15 +669,20 @@ const MAP_TEXT = {
   ticket: 'أهلًا {{1}}، تم تأكيد حجزك في شاهان – {{2}}.\nرقم الحجز: {{3}}\nالعنوان: حي الواحة، شارع عثمان بن عفان\n\nتذكرتك مرفقة، والموقع في الزر تحت. نتشرف بزيارتك.',
   reminder: 'تذكير يا {{1}}: موعد حجزك الساعة {{2}} في شاهان – {{3}}، بعد 15 دقيقة. بانتظارك!'
 };
-// Run once: sends the two templates to Meta for approval. The sample ticket holds made-up details.
-function createMapTemplates() {
+// Uploads a sample picture for a template under review and returns Meta's handle for it.
+function sampleHandle(blob) {
   const t = PropertiesService.getScriptProperties().getProperty('WA_TOKEN');
   const app = waApi('get', 'debug_token?input_token=' + encodeURIComponent(t)).data.app_id;
-  const blob = UrlFetchApp.fetch(ticketImage({ code: 'S1A2B3', branch: 'b1', date: today(), time: '20:00', guests: 4, seat: 'indoor', phone: '0500000000' }, 'محمد')).getBlob();
-  const up = waApi('post', app + '/uploads?file_name=ticket.png&file_type=image/png&file_length=' + blob.getBytes().length);
-  if (!up.id) { Logger.log('upload start: ' + JSON.stringify(up)); return; }
+  const up = waApi('post', app + '/uploads?file_name=sample.png&file_type=image/png&file_length=' + blob.getBytes().length);
+  if (!up.id) { Logger.log('upload start: ' + JSON.stringify(up)); return ''; }
   const h = JSON.parse(UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + up.id, { method: 'post', muteHttpExceptions: true, contentType: 'image/png', headers: { Authorization: 'OAuth ' + t, file_offset: '0' }, payload: blob.getBytes() }).getContentText()).h;
-  if (!h) { Logger.log('upload failed'); return; }
+  if (!h) Logger.log('upload failed');
+  return h || '';
+}
+// Run once: sends the two templates to Meta for approval. The sample ticket holds made-up details.
+function createMapTemplates() {
+  const h = sampleHandle(UrlFetchApp.fetch(ticketImage({ code: 'S1A2B3', branch: 'b1', date: today(), time: '20:00', guests: 4, seat: 'indoor', phone: '0500000000' }, 'محمد')).getBlob());
+  if (!h) return;
   const btn = { type: 'BUTTONS', buttons: [{ type: 'URL', text: MAP_BTN, url: MAP_URL }] };
   const add = (name, comps) => Logger.log(name + ': ' + JSON.stringify(waApi('post', WABA_ID + '/message_templates', { name, language: 'ar', category: 'UTILITY', components: comps })));
   add(TPL.ticketMap, [{ type: 'HEADER', format: 'IMAGE', example: { header_handle: [h] } }, { type: 'BODY', text: MAP_TEXT.ticket, example: { body_text: [['محمد', 'الواحة سكوير', 'S1A2B3']] } }, btn]);
@@ -677,6 +695,81 @@ function useMapTemplates() {
   const ok = m.every(x => x.status === 'APPROVED' && x.category === 'UTILITY');
   if (ok) PropertiesService.getScriptProperties().setProperty('WA_MAP', '1');
   Logger.log(m.map(x => [x.name, x.status, x.category, x.rejected_reason].join(' ')).join('\n') + '\nswitched on: ' + ok);
+}
+/* ---------- marketing offer after every booking, except numbers that asked to stop ---------- */
+const OFFER_TEXT = 'أهلًا {{1}}، شكرًا لحجزك في شاهان.\n\n*{{2}}*\n{{3}}\n\nنتشرف بزيارتك.';
+const OFFER_BTN = 'احجز طاولتك';
+// No stop button is shown, but a guest who writes this is taken off the list: WhatsApp's policy requires it.
+const OPTOUT = /^\s*(([إا]يقاف)(\s+العروض)?|stop|unsubscribe)\s*$/i;
+const OFFER_AFTER = 1, OFFER_WITHIN = 60; // minutes after booking (so the ticket arrives first), and the latest it may still go out
+function offerReady() { return PropertiesService.getScriptProperties().getProperty('WA_OFFER') === '1'; }
+function optSheet() {
+  const ss = book_(); let sh = ss.getSheetByName('OptOut');
+  if (!sh) { sh = ss.insertSheet('OptOut'); sh.getRange(1, 1, 1, 2).setValues([['phone', 'time']]); }
+  return sh;
+}
+function optOut(phone) {
+  optSheet().appendRow([String(phone), new Date().toISOString()]);
+  try {
+    const t = 'تم إيقاف العروض. رسائل حجوزاتك توصلك عادي.', a = waText(phone, t);
+    logMsg({ phone, code: lastCode(phone), dir: 'out', kind: 'reply', text: t, status: a.status, wamid: a.id });
+  } catch (e) { console.error('opt-out reply: ' + e); }
+}
+function optOuts() {
+  const sh = optSheet(), out = {}; if (sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 2).getDisplayValues().forEach(v => { out[v[0]] = 1; });
+  return out;
+}
+// Runs every minute. Rows are marked under the lock before anything is sent, so one booking can never get it twice.
+function sendOffers() {
+  const o = bannerMeta('offer');
+  if (!offerReady() || !bannerLive(o) || !o.v) return;
+  const lock = LockService.getScriptLock(), go = []; if (!lock.tryLock(5000)) return;
+  try {
+    const all = rows(), now = Date.now(); let stop = null;
+    const col = HEAD.indexOf('offer_sent') + 1;
+    all.forEach(r => {
+      if (go.length >= 10 || r.offer_sent || ['confirmed', 'ready', 'seated'].indexOf(r.status) < 0) return;
+      const at = Utilities.parseDate(r.created, TZ, 'yyyy-MM-dd HH:mm').getTime(), age = (now - at) / 60000;
+      if (age < OFFER_AFTER || age > OFFER_WITHIN) return;
+      const ph = waPhone(r.phone); stop = stop || optOuts();
+      r.offer_sent = stop[ph] ? 'skip' : o.id + ' ' + new Date(now).toISOString();
+      sheet().getRange(r._row, col).setValue(r.offer_sent);
+      if (r.offer_sent !== 'skip') go.push(r);
+    });
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  if (!go.length) return;
+  const media = offerMedia(o), one = s => String(s).replace(/\s+/g, ' ').trim(); // template values may not hold line breaks
+  go.forEach(r => {
+    const nm = one(String(r.name).replace(/^'/, '')), P = [nm, one(o.title.ar), one(o.text.ar)], to = waPhone(r.phone);
+    const out = waSend(to, TPL.offer, 'ar', P, media);
+    logMsg({ phone: to, code: r.code, dir: 'out', kind: TPL.offer, text: tplText(TPL.offer, P), status: /^sent/.test(out) ? 'sent' : out, wamid: /^sent/.test(out) ? WA_LAST : '', name: nm });
+  });
+}
+// The picture is uploaded to WhatsApp once and reused; Meta keeps an upload for 30 days.
+function offerMedia(o) {
+  const p = PropertiesService.getScriptProperties(), c = String(p.getProperty('OFFER_MEDIA') || '').split('|');
+  if (c[0] === o.v && Date.now() - +c[2] < 25 * 864e5) return c[1];
+  const m = bannerImg(o, 'offer').match(/^data:(image\/\w+);base64,(.+)$/); if (!m) throw new Error('offer picture missing');
+  const id = waUpload(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], 'offer.' + m[1].split('/')[1]), m[1]);
+  p.setProperty('OFFER_MEDIA', [o.v, id, Date.now()].join('|'));
+  return id;
+}
+// Run once: sends the offer template to Meta for approval, with the logo as the sample picture.
+function createOfferTemplate() {
+  const h = sampleHandle(UrlFetchApp.fetch('https://raw.githubusercontent.com/brandkuzama-droid/shahan-reservations/main/img/whatsapp-profile.png').getBlob()); if (!h) return;
+  Logger.log(TPL.offer + ': ' + JSON.stringify(waApi('post', WABA_ID + '/message_templates', { name: TPL.offer, language: 'ar', category: 'MARKETING', components: [
+    { type: 'HEADER', format: 'IMAGE', example: { header_handle: [h] } },
+    { type: 'BODY', text: OFFER_TEXT, example: { body_text: [['محمد', 'أمسية فارسية', 'موسيقى حية وأطباق خاصة مساء الخميس من 8 إلى 11.']] } },
+    { type: 'BUTTONS', buttons: [{ type: 'URL', text: OFFER_BTN, url: 'https://bookshahan.com/' }] }
+  ] })));
+}
+// Lets offers go out once Meta has approved the template (also checked by the every-minute job).
+function useOfferTemplate() {
+  const d = (waApi('get', WABA_ID + '/message_templates?fields=name,status,category,rejected_reason&name=' + TPL.offer).data || []).find(x => x.name === TPL.offer) || {};
+  if (d.status === 'APPROVED') PropertiesService.getScriptProperties().setProperty('WA_OFFER', '1');
+  Logger.log([TPL.offer, d.status || 'MISSING', d.category, d.rejected_reason].join(' ') + ' | switched on: ' + offerReady());
 }
 // Read-only: why messages may not be delivered (Meta's own health report for the sender number, and the state of each template).
 function checkHealth() {

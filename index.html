@@ -166,6 +166,10 @@ a.bn:hover{border-color:var(--gold)}
 .bn-t{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:16px 20px;border-inline-start:4px solid var(--gold)}
 .bn-t>div{flex:1 1 220px}.bn-t b{display:block;font-size:20px;line-height:1.35}html[lang=ur] .bn-t b{line-height:2}.bn-t span{white-space:pre-line;overflow-wrap:anywhere;color:#C9DADF}
 .bn-t .bn-go{background:var(--gold);color:#1b1206;font-weight:700;border-radius:10px;padding:8px 18px}
+.atabs{overflow-x:auto;scrollbar-width:none}.atabs button{white-space:nowrap;flex:none}
+.ofc{font-size:14px;color:var(--mute);margin:0;max-width:60ch}.ofc a{color:var(--tq)}
+.wap{max-width:340px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;direction:rtl;text-align:right}
+.wap img{display:block;width:100%}.wap p{margin:0;padding:12px 14px;white-space:pre-line;overflow-wrap:anywhere;font-size:15px}.wap small{display:block;color:var(--mute);margin-top:8px}.wap i{display:block;font-style:normal;text-align:center;border-top:1px solid var(--line);padding:10px;color:var(--tq);font-weight:700}
 .sw{display:flex;gap:12px;align-items:center;font-weight:700;color:var(--ink);font-size:17px;min-height:48px;cursor:pointer}.sw input{width:24px;height:24px;accent-color:var(--tq)}
 .bnf label.f{align-content:start}.bnf details{grid-column:1/-1}.bnf summary{cursor:pointer;color:var(--tq);font-weight:700;padding:10px 0}.bnf .hint{color:var(--mute);font-size:14px}
 </style>
@@ -198,6 +202,10 @@ today:"آج",kToday:"آج کی بکنگز",kGuests:"آج کے مہمان",kPendi
 Object.assign(T.ar,{tabN:"البنر",bnH:"البنر الإعلاني",bnSub:"يظهر أعلى صفحة الحجز لكل العملاء.",bnOn:"إظهار البنر للعملاء",bnImg:"الصورة",bnPick:"اختيار صورة",bnChange:"تغيير الصورة",bnRm:"حذف الصورة",bnHint:"الأفضل عرضية 1200×400. تتصغّر تلقائيًا.",bnT:"العنوان (اختياري)",bnX:"النص (اختياري)",bnTr:"ترجمة إنجليزي وأردو (اختياري)",bnLink:"رابط عند الضغط (اختياري)",bnFrom:"يبدأ يوم (اختياري)",bnUntil:"آخر يوم (اختياري)",bnPrev:"المعاينة",bnNone:"أضف صورة أو عنوان وتظهر المعاينة هنا.",bnSave:"حفظ البنر",bnGo:"التفاصيل",bnDirty:"فيه تعديلات ما انحفظت.",bnS:{live:"ظاهر للعملاء الآن",off:"مخفي",soon:"مجدول، يبدأ",over:"انتهت مدته"},bnE:{img:"ما قدرنا نقرأ الصورة. جرّب صورة JPG أو PNG.",link:"الرابط غير صحيح، مثل https://bookshahan.com",dates:"آخر يوم لازم يكون بعد يوم البداية.",empty:"أضف صورة أو عنوان بالعربي قبل إظهار البنر."}});
 Object.assign(T.en,{tabN:"Banner",bnH:"Promo banner",bnSub:"Shown at the top of the booking page to every guest.",bnOn:"Show the banner to guests",bnImg:"Picture",bnPick:"Choose picture",bnChange:"Change picture",bnRm:"Remove picture",bnHint:"Best as a wide 1200×400 picture. It is resized automatically.",bnT:"Title (optional)",bnX:"Text (optional)",bnTr:"English and Urdu translation (optional)",bnLink:"Link when tapped (optional)",bnFrom:"First day (optional)",bnUntil:"Last day (optional)",bnPrev:"Preview",bnNone:"Add a picture or a title to see the preview here.",bnSave:"Save banner",bnGo:"Details",bnDirty:"You have unsaved changes.",bnS:{live:"Showing to guests now",off:"Hidden",soon:"Scheduled, starts",over:"Ended"},bnE:{img:"The picture could not be read. Try a JPG or PNG.",link:"The link is not valid, for example https://bookshahan.com",dates:"The last day must be after the first day.",empty:"Add a picture or an Arabic title before showing the banner."}});
 Object.assign(T.ur,{tabN:"بینر",bnH:"اشتہاری بینر",bnSub:"بکنگ صفحے کے اوپر تمام مہمانوں کو نظر آتا ہے۔",bnOn:"مہمانوں کو بینر دکھائیں",bnImg:"تصویر",bnPick:"تصویر منتخب کریں",bnChange:"تصویر تبدیل کریں",bnRm:"تصویر حذف کریں",bnHint:"چوڑی تصویر 1200×400 بہتر ہے۔ سائز خود کم ہو جاتا ہے۔",bnT:"عنوان (اختیاری)",bnX:"متن (اختیاری)",bnTr:"انگریزی اور اردو ترجمہ (اختیاری)",bnLink:"دبانے پر لنک (اختیاری)",bnFrom:"پہلا دن (اختیاری)",bnUntil:"آخری دن (اختیاری)",bnPrev:"پیش نظارہ",bnNone:"پیش نظارہ کے لیے تصویر یا عنوان شامل کریں۔",bnSave:"بینر محفوظ کریں",bnGo:"تفصیلات",bnDirty:"تبدیلیاں محفوظ نہیں ہوئیں۔",bnS:{live:"ابھی مہمانوں کو نظر آ رہا ہے",off:"پوشیدہ",soon:"طے شدہ، آغاز",over:"مدت ختم"},bnE:{img:"تصویر نہیں پڑھی جا سکی۔ JPG یا PNG آزمائیں۔",link:"لنک درست نہیں، مثلاً https://bookshahan.com",dates:"آخری دن پہلے دن کے بعد ہونا چاہیے۔",empty:"بینر دکھانے سے پہلے تصویر یا عربی عنوان شامل کریں۔"}});
+Object.assign(T.ar,{ofC:"بتأكيد الحجز توافق على استلام رسائل حجزك وعروض شاهان على واتساب.",ofP:"سياسة الخصوصية",tabO:"العرض",oH:"رسالة العرض",oSub:"رسالة واتساب توصل العميل مع كل حجز مؤكد، بعد تذكرته بدقيقة أو دقيقتين.",oOn:"إرسال العرض مع كل حجز",oT:"عنوان العرض أو الفعالية",oX:"التفاصيل",oWait:"قالب الرسالة بانتظار موافقة Meta. احفظ عرضك الآن، ويبدأ الإرسال بعد الموافقة.",oSave:"حفظ العرض",oSent:"عدد الرسائل المرسلة",oHint:"اللي يكتب لكم «إيقاف» على واتساب ما توصله العروض بعدها، وتوصله رسائل حجوزاته عادي. Meta تحسب رسومًا على كل رسالة تسويقية.",oS:{live:"مفعّل",off:"موقوف",soon:"مجدول، يبدأ",over:"انتهت مدته"},oNeed:"أضف الصورة والعنوان والتفاصيل قبل تفعيل العرض."});
+Object.assign(T.en,{ofC:"By booking, you agree to receive your booking messages and Shahan offers on WhatsApp.",ofP:"Privacy policy",tabO:"Offer",oH:"Offer message",oSub:"A WhatsApp message sent with every confirmed booking, a minute or two after the ticket.",oOn:"Send the offer with every booking",oT:"Offer or event title (Arabic)",oX:"Details (Arabic)",oWait:"The message template is waiting for Meta's approval. Save your offer now; sending starts once it is approved.",oSave:"Save offer",oSent:"Messages sent",oHint:"A guest who writes STOP on WhatsApp gets no more offers, but still gets booking messages. Meta charges for every marketing message.",oS:{live:"On",off:"Off",soon:"Scheduled, starts",over:"Ended"},oNeed:"Add the picture, title and details before turning the offer on."});
+Object.assign(T.ur,{ofC:"بکنگ کر کے آپ واٹس ایپ پر بکنگ کے پیغامات اور شاہان کی پیشکشیں وصول کرنے سے اتفاق کرتے ہیں۔",ofP:"رازداری کی پالیسی",tabO:"پیشکش",oH:"پیشکش کا پیغام",oSub:"ہر تصدیق شدہ بکنگ کے ساتھ، ٹکٹ کے ایک دو منٹ بعد واٹس ایپ پیغام۔",oOn:"ہر بکنگ کے ساتھ پیشکش بھیجیں",oT:"پیشکش یا تقریب کا عنوان (عربی)",oX:"تفصیل (عربی)",oWait:"پیغام کا سانچہ Meta کی منظوری کا منتظر ہے۔ ابھی محفوظ کریں، منظوری کے بعد بھیجنا شروع ہو گا۔",oSave:"پیشکش محفوظ کریں",oSent:"بھیجے گئے پیغامات",oHint:"واٹس ایپ پر STOP لکھنے والے مہمان کو مزید پیشکشیں نہیں جاتیں، بکنگ کے پیغامات جاتے رہتے ہیں۔ Meta ہر تشہیری پیغام کی فیس لیتا ہے۔",oS:{live:"فعال",off:"بند",soon:"طے شدہ، آغاز",over:"مدت ختم"},oNeed:"پیشکش فعال کرنے سے پہلے تصویر، عنوان اور تفصیل شامل کریں۔"});
+T.ar.kinds.shahan_offer=T.ar.tabO;T.en.kinds.shahan_offer=T.en.tabO;T.ur.kinds.shahan_offer=T.ur.tabO;
 for(const l in T){const k=T[l].kinds;if(k){k.shahan_ticket_map=k.shahan_booking_ticket;k.shahan_reminder_map=k.shahan_reminder_15min}}
 const LOC={ar:"ar-SA-u-nu-latn-ca-gregory",en:"en-GB",ur:"ur-PK-u-nu-latn"};
 const DEF={name:{ar:"شاهان",en:"Shahan",ur:"شاہان"},step:30,dur:90,per:6,branches:[
@@ -214,7 +222,8 @@ const S={branch:null,date:null,guests:2,time:null,seat:"indoor",name:"",phone:""
 const A={date:null,branch:"all",status:"all",q:"",msg:"",tab:"list",staff:"",staffMsg:""};
 const C={list:[],sel:null,loaded:false,msg:"",draft:"",busy:false,lastIn:"",stick:true};
 let BN=null,bnSrc="";                                   // what guests see
-const E={loaded:false,d:null,saved:null,src:"",img:undefined,dirty:false,busy:false,msg:"",open:false}; // the banner editor
+const ed=k=>({k,loaded:false,d:null,saved:null,src:"",img:undefined,dirty:false,busy:false,msg:"",open:false});
+const ED={banner:ed("banner"),offer:ed("offer")};let E=ED.banner; // the banner and offer editors; E is the open one
 let seen={};try{seen=JSON.parse(localStorage.getItem("shahan-seen")||"{}")}catch(e){}
 const t=k=>T[lang][k];
 const pad=n=>String(n).padStart(2,"0");
@@ -243,7 +252,7 @@ function shell(){
 }
 function render(){if($("#nm"))keep();shell();if(view()!=="admin")return renderBook();
  // The banner form is redrawn while in use (alerts, refreshes): put the cursor back where it was.
- const f=A.tab==="banner"&&document.activeElement,id=f&&f.id;let a,z;try{a=f.selectionStart;z=f.selectionEnd}catch(e){}
+ const f=ED[A.tab]&&document.activeElement,id=f&&f.id;let a,z;try{a=f.selectionStart;z=f.selectionEnd}catch(e){}
  renderAdmin();const n=id&&document.getElementById(id);if(n&&n!==document.activeElement){n.focus({preventScroll:true});try{if(a!=null)n.setSelectionRange(a,z)}catch(e){}}}
 
 /* ---------- promo banner ---------- */
@@ -257,37 +266,40 @@ async function blobUrl(data){try{return URL.createObjectURL(await(await fetch(da
 async function setBanner(b){BN=b||null;bnSrc="";if(!BN||!BN.v)return;let c=null;try{c=JSON.parse(localStorage.getItem("shahan-bn")||"null")}catch(e){}
  if(!c||c.v!==BN.v){try{const r=await get({a:"banner"});if(!r.ok||!r.img||!r.banner)return;c={v:r.banner.v,img:r.img};try{localStorage.setItem("shahan-bn",JSON.stringify(c))}catch(e){}}catch(e){return}}
  if(BN&&c.v===BN.v){bnSrc=await blobUrl(c.img);if(view()==="book")render()}}
-async function loadBanner(){E.loaded=true;try{const r=await get({a:"banner",pin});if(r.err==="pin")return logout(t("badPin"));if(!r.ok)throw 0;
-  E.saved=r.banner;E.d={on:false,link:"",from:"",until:"",v:"",w:0,h:0,...(r.banner||{}),title:{...(r.banner?.title||{})},text:{...(r.banner?.text||{})}};E.src=r.img?await blobUrl(r.img):"";E.img=undefined;E.dirty=false}
+async function loadBanner(){const E=ED[A.tab];E.loaded=true;try{const r=await get({a:E.k,pin});if(r.err==="pin")return logout(t("badPin"));if(!r.ok)throw 0;
+  E.saved=r.banner;E.d={on:false,link:"",from:"",until:"",v:"",w:0,h:0,...(r.banner||{}),title:{...(r.banner?.title||{})},text:{...(r.banner?.text||{})}};E.src=r.img?await blobUrl(r.img):"";E.img=undefined;E.dirty=false;E.ready=r.ready;E.sent=r.sent||0}
  catch(e){E.loaded=false;E.d=null;E.msg=t("neterr")}
- if(view()==="admin"&&A.tab==="banner")render()}
+ if(view()==="admin"&&A.tab===E.k)render()}
 function bnState(b){const d=todayS();return!b||!b.on?"off":b.from&&d<b.from?"soon":b.until&&d>b.until?"over":"live"}
-function bannerView(){const d=E.d;
+const tidy=s=>String(s||"").replace(/\s+/g," ").trim();
+function offerHtml(d,src){const a=tidy(d.title.ar),b=tidy(d.text.ar);if(!d.w&&!a&&!b)return"";
+ return`<div class="wap">${src?`<img src="${esc(src)}" alt="">`:""}<p>أهلًا مشعل، شكرًا لحجزك في شاهان.\n\n<b>${esc(a)}</b>\n${esc(b)}\n\nنتشرف بزيارتك.</p><i>احجز طاولتك</i></div>`}
+function bannerView(){const d=E.d,of=E.k==="offer";
  if(!d){if(!E.loaded&&!E.msg)loadBanner();return`<div class="empty">${E.msg?esc(E.msg)+`<p><button class="btn sm" id="bnretry">↻</button></p>`:t("loading")}</div>`}
- const st=bnState(E.saved),f=(k,l)=>`<label class="f">${t(k==="title"?"bnT":"bnX")}${l==="ar"?"":" ("+l+")"}<${k==="title"?"input":"textarea"} id="bn-${k}-${l}" data-bn="${k}.${l}" maxlength="${k==="title"?80:200}" dir="${l==="en"?"ltr":"rtl"}"${k==="title"?` value="${esc(d[k][l]||"")}">`:`>${esc(d[k][l]||"")}</textarea>`}</label>`;
- return`<h2>${t("bnH")} <span class="pill s-${st==="live"?"confirmed":st==="soon"?"pending":"cancelled"}">${t("bnS")[st]}${st==="soon"?" "+fmtD(E.saved.from):""}</span></h2><p class="sub">${t("bnSub")}</p>
- <div class="fields bnf"><label class="sw full"><input type="checkbox" id="bn-on" data-bn="on"${d.on?" checked":""}>${t("bnOn")}</label>
+ const st=bnState(E.saved),f=(k,l)=>`<label class="f">${t(of?(k==="title"?"oT":"oX"):k==="title"?"bnT":"bnX")}${l==="ar"?"":" ("+l+")"}<${k==="title"?"input":"textarea"} id="bn-${k}-${l}" data-bn="${k}.${l}" maxlength="${k==="title"?80:of?300:200}" dir="${l==="en"?"ltr":"rtl"}"${k==="title"?` value="${esc(d[k][l]||"")}">`:`>${esc(d[k][l]||"")}</textarea>`}</label>`;
+ return`<h2>${t(of?"oH":"bnH")} <span class="pill s-${st==="live"?"confirmed":st==="soon"?"pending":"cancelled"}">${t(of?"oS":"bnS")[st]}${st==="soon"?" "+fmtD(E.saved.from):""}</span></h2><p class="sub">${t(of?"oSub":"bnSub")}</p>${of&&!E.ready?`<div class="msg">${t("oWait")}</div>`:""}
+ <div class="fields bnf"><label class="sw full"><input type="checkbox" id="bn-on" data-bn="on"${d.on?" checked":""}>${t(of?"oOn":"bnOn")}</label>
  <div class="full"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn ghost" id="bnpick">${t(d.w?"bnChange":"bnPick")}</button>${d.w?`<button class="btn ghost" id="bnrm">${t("bnRm")}</button>`:""}<span class="hint">${t("bnHint")}</span></div></div>
- ${f("title","ar")}${f("text","ar")}<details id="bntr"${E.open?" open":""}><summary>${t("bnTr")}</summary><div class="fields">${f("title","en")}${f("text","en")}${f("title","ur")}${f("text","ur")}</div></details>
- <label class="f full">${t("bnLink")}<input id="bn-link" data-bn="link" type="url" dir="ltr" placeholder="https://" value="${esc(d.link)}"></label>
- <label class="f">${t("bnFrom")}<input id="bn-from" data-bn="from" type="date" value="${esc(d.from)}"></label><label class="f">${t("bnUntil")}<input id="bn-until" data-bn="until" type="date" value="${esc(d.until)}"></label></div>
+ ${f("title","ar")}${f("text","ar")}${of?"":`<details id="bntr"${E.open?" open":""}><summary>${t("bnTr")}</summary><div class="fields">${f("title","en")}${f("text","en")}${f("title","ur")}${f("text","ur")}</div></details>
+ <label class="f full">${t("bnLink")}<input id="bn-link" data-bn="link" type="url" dir="ltr" placeholder="https://" value="${esc(d.link)}"></label>`}
+ <label class="f">${t("bnFrom")}<input id="bn-from" data-bn="from" type="date" value="${esc(d.from)}"></label><label class="f">${t("bnUntil")}<input id="bn-until" data-bn="until" type="date" value="${esc(d.until)}"></label>${of?`<div class="full hint">${t("oHint")}<br>${t("oSent")}: <b class="num">${E.sent||0}</b></div>`:""}</div>
  <h2 style="margin-top:28px">${t("bnPrev")}</h2><div id="bnprev">${bnPrev()}</div>
- <p style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" id="bnsave"${E.busy?" disabled":""}>${E.busy?t("sending"):t("bnSave")}</button><span id="bndirty" class="hint${E.dirty?"":" hide"}">${t("bnDirty")}</span></p>${E.msg?`<div class="msg" role="status">${esc(E.msg)}</div>`:""}`}
-const bnPrev=()=>bannerHtml(E.d,E.src)||`<div class="empty">${t("bnNone")}</div>`;
+ <p style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" id="bnsave"${E.busy?" disabled":""}>${E.busy?t("sending"):t(of?"oSave":"bnSave")}</button><span id="bndirty" class="hint${E.dirty?"":" hide"}">${t("bnDirty")}</span></p>${E.msg?`<div class="msg" role="status">${esc(E.msg)}</div>`:""}`}
+const bnPrev=()=>(E.k==="offer"?offerHtml:bannerHtml)(E.d,E.src)||`<div class="empty">${t("bnNone")}</div>`;
 function bnTouch(){E.dirty=true;E.msg="";$("#bndirty")?.classList.remove("hide");const p=$("#bnprev");if(p)p.innerHTML=bnPrev()}
 // Lives outside #app, so a redraw while the file window is open cannot lose the choice.
 const bnFile=document.createElement("input");bnFile.type="file";bnFile.accept="image/*";bnFile.className="hide";bnFile.id="bnfile";document.body.append(bnFile);
-bnFile.onchange=async()=>{const file=bnFile.files[0];bnFile.value="";if(!file||!E.d)return;const url=URL.createObjectURL(file);
+bnFile.onchange=async()=>{const X=E,file=bnFile.files[0];bnFile.value="";if(!file||!X.d)return;const url=URL.createObjectURL(file);
  try{const im=new Image();im.src=url;await im.decode();let k=Math.min(1,1400/im.naturalWidth,1400/im.naturalHeight),q=.86,data="",w,h;
   const cv=document.createElement("canvas");
   for(let i=0;i<12;i++){w=Math.max(1,Math.round(im.naturalWidth*k));h=Math.max(1,Math.round(im.naturalHeight*k));cv.width=w;cv.height=h;const g=cv.getContext("2d");g.fillStyle="#173540";g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);data=cv.toDataURL("image/jpeg",q);if(data.length<=300000)break;if(q>.6)q-=.09;else k*=.85}
-  if(data.length>300000)throw 0;E.img=data;E.d.w=w;E.d.h=h;E.src=await blobUrl(data);bnTouch()}catch(e){E.msg=t("bnE").img}
+  if(data.length>300000)throw 0;X.img=data;X.d.w=w;X.d.h=h;X.src=await blobUrl(data);X.dirty=true;X.msg="";if(X===E)bnTouch()}catch(e){X.msg=t("bnE").img}
  URL.revokeObjectURL(url);render()};
-async function saveBanner(){if(E.busy||!E.d)return;const d=E.d;let u=d.link.trim();if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;d.link=u;
- const bad=u&&!okLink(u)?"link":d.from&&d.until&&d.until<d.from?"dates":d.on&&!d.w&&!d.title.ar?.trim()&&!d.text.ar?.trim()?"empty":"";
- if(bad){E.msg=t("bnE")[bad];return render()}
+async function saveBanner(){const E=ED[A.tab],of=E.k==="offer";if(E.busy||!E.d)return;const d=E.d;let u=d.link.trim();if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;d.link=u;
+ const bad=u&&!okLink(u)?"link":d.from&&d.until&&d.until<d.from?"dates":of?(d.on&&(!d.w||!d.title.ar?.trim()||!d.text.ar?.trim())?"need":""):d.on&&!d.w&&!d.title.ar?.trim()&&!d.text.ar?.trim()?"empty":"";
+ if(bad){E.msg=bad==="need"?t("oNeed"):t("bnE")[bad];return render()}
  E.busy=true;E.msg="";render();const b={on:d.on,title:d.title,text:d.text,link:u,from:d.from,until:d.until};if(E.img!==undefined){b.img=E.img;b.w=d.w;b.h=d.h}
- try{const r=await post({a:"banner",pin,banner:b});if(r.ok){E.saved=r.banner;E.d={...r.banner,title:{...r.banner.title},text:{...r.banner.text}};E.img=undefined;E.dirty=false;E.msg=t("saved");setBanner(bnState(r.banner)==="live"?r.banner:null)}else if(r.err==="pin"){E.busy=false;return logout(t("badPin"))}else E.msg=t("bnE")[r.err]||t("neterr")}catch(e){E.msg=t("neterr")}
+ try{const r=await post({a:E.k,pin,banner:b});if(r.ok){E.saved=r.banner;E.d={...r.banner,title:{...r.banner.title},text:{...r.banner.text}};E.img=undefined;E.dirty=false;E.msg=t("saved");if(!of)setBanner(bnState(r.banner)==="live"?r.banner:null)}else if(r.err==="pin"){E.busy=false;return logout(t("badPin"))}else E.msg=r.err==="need"?t("oNeed"):t("bnE")[r.err]||t("neterr")}catch(e){E.msg=t("neterr")}
  E.busy=false;render()}
 
 /* ---------- guest booking ---------- */
@@ -315,7 +327,7 @@ function renderBook(){
    <label class="f">${t("phone")}<input id="ph" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" placeholder="05x xxx xxxx (WhatsApp)" value="${esc(S.phone)}" required></label>
    <label class="f full">${t("notes")}<textarea id="nt">${esc(S.notes)}</textarea></label></div>
    ${S.msg?`<div class="msg">${esc(S.msg)}</div>`:""}
-   <p><button class="btn" id="go"${S.busy?" disabled":""}>${S.busy?t("sending"):t("submit")}</button></p></div>
+   <p><button class="btn" id="go"${S.busy?" disabled":""}>${S.busy?t("sending"):t("submit")}</button></p><p class="ofc">${t("ofC")} <a href="privacy.html">${t("ofP")}</a></p></div>
  </form>
  <aside><div class="ticket"><div class="arch"><svg viewBox="0 -8 300 158" aria-hidden="true"><circle cx="150" cy="-3" r="2.6" fill="#76A9B7"/><path d="M150 3l5 8-5 8-5-8z" fill="#76A9B7"/><path d="M0 150V110C0 70 100 50 150 22c50 28 150 48 150 88v40z" fill="#F7F4EE"/><path d="M7 151V112C7 76 104 58 150 31c46 27 143 45 143 81v39" fill="none" stroke="#76A9B7" stroke-width="1.6"/></svg><div class="in-a">${S.done?`<h3>${t("tkTitle")}</h3><div class="big">${esc(S.done.code)}<small>${t("tkCode")} · ${esc(bname(S.done.branch))}</small></div><div class="dv"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0l6 6-6 6-6-6z" fill="currentColor"/></svg></div><dl class="tk"><dt>${t("name")}</dt><dd>${esc(S.done.name||"")}</dd><dt>${t("phone")}</dt><dd class="ltr">${esc(S.done.phone||"")}</dd><dt>${t("date")}</dt><dd>${fmtD(S.done.date)}</dd><dt>${t("time")}</dt><dd>${fmtT(S.done.time)}</dd><dt>${t("guests")}</dt><dd>${S.done.guests}</dd><dt>${t("seating")}</dt><dd>${t("seat")[S.done.seat]||""}</dd></dl><p class="note" style="text-align:center;color:#5F6F74">${t("wa")}</p><div class="dv"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0l6 6-6 6-6-6z" fill="currentColor"/></svg></div><button class="btn ghost" id="again">${t("book")}</button>`:
  `<h3>${t("yourBooking")}</h3><div class="big">${S.time?fmtT(S.time):"—"}<small>${S.time?"":t("noTime")}</small></div><div class="dv"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0l6 6-6 6-6-6z" fill="currentColor"/></svg></div>
@@ -376,8 +388,8 @@ function renderAdmin(){
  app.innerHTML=`<div class="wrap">${offline?`<div class="msg">${t("offline")}</div>`:""}
  ${soon.length||waiting.length?`<div class="alerts">${soon.map(b=>`<div class="alert"><div class="acode ltr">${esc(b.code)}</div><div><b>${t("alertT")}</b><div>${esc(b.name)} · <span class="ltr">${fmtT(b.time)}</span> · ${b.guests} ${t("ppl")} · ${t("seat")[b.seat]||""}</div><small>${b.left>=0?t("alertIn")+" "+Math.ceil(b.left)+" "+t("min"):t("late")+" "+Math.floor(-b.left)+" "+t("min")}</small></div><button class="btn" data-ready="${esc(b.code)}">${t("alertGo")} ✓</button></div>`).join("")}${waiting.map(b=>`<div class="alert wait"><div class="acode ltr">${esc(b.code)}</div><div><b>${b.ready_sent===false?t("callT"):t("waitT")}</b><div>${esc(b.name)} · <span class="ltr">${fmtT(b.time)}</span> · ${b.guests} ${t("ppl")}${b.ready_sent===false?` · <a class="ltr" href="tel:${esc(String(b.phone).replace(/[^\d+]/g,""))}" style="color:inherit;font-weight:700">${esc(b.phone)}</a>`:""}</div><small>${b.ready_sent===false?t("noCx"):`${t("autoCx")} ${Math.max(0,Math.ceil(b.rem))} ${t("min")}`}</small></div><button class="btn" data-seated="${esc(b.code)}">${t("arrived")} ✓</button></div>`).join("")}</div>`:""}
  <div style="display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap"><h1>${t("admin")}</h1>${offline?"":`<button class="btn ghost sm" id="logout">${t("logout")}</button>`}</div><p class="sub">${fmtD(A.date)}${A.branch!=="all"?" · "+esc(bname(A.branch)):""}</p>
- <nav class="atabs"><button data-at="list" aria-pressed="${A.tab==="list"}">${t("tabB")}</button><button data-at="chat" aria-pressed="${A.tab==="chat"}">${t("tabC")}${unread()?`<span class="badge">${unread()}</span>`:""}</button><button data-at="banner" aria-pressed="${A.tab==="banner"}">${t("tabN")}</button></nav>
- ${A.tab==="chat"?chatView()+"</div>":A.tab==="banner"?bannerView()+"</div>":`<div class="filters"><input class="in" type="date" id="ad" value="${A.date}"><select class="in" id="ab"><option value="all">${t("all")}</option>${cfg.branches.map(b=>`<option value="${esc(b.id)}"${b.id===A.branch?" selected":""}>${esc(bname(b.id))}</option>`).join("")}</select><select class="in" id="as"><option value="all">${t("all")}</option>${stOpt(A.status)}</select><input class="in" id="aq" type="search" placeholder="${t("search")}" value="${esc(A.q)}"></div>
+ <nav class="atabs"><button data-at="list" aria-pressed="${A.tab==="list"}">${t("tabB")}</button><button data-at="chat" aria-pressed="${A.tab==="chat"}">${t("tabC")}${unread()?`<span class="badge">${unread()}</span>`:""}</button><button data-at="banner" aria-pressed="${A.tab==="banner"}">${t("tabN")}</button><button data-at="offer" aria-pressed="${A.tab==="offer"}">${t("tabO")}</button></nav>
+ ${A.tab==="chat"?chatView()+"</div>":ED[A.tab]?bannerView()+"</div>":`<div class="filters"><input class="in" type="date" id="ad" value="${A.date}"><select class="in" id="ab"><option value="all">${t("all")}</option>${cfg.branches.map(b=>`<option value="${esc(b.id)}"${b.id===A.branch?" selected":""}>${esc(bname(b.id))}</option>`).join("")}</select><select class="in" id="as"><option value="all">${t("all")}</option>${stOpt(A.status)}</select><input class="in" id="aq" type="search" placeholder="${t("search")}" value="${esc(A.q)}"></div>
  <div class="kpis"><div class="kpi"><b>${live.length}</b><span>${t("kToday")}</span></div><div class="kpi"><b>${live.reduce((s,b)=>s+b.guests,0)}</b><span>${t("kGuests")}</span></div><div class="kpi"><b>${day.filter(b=>b.status==="pending").length}</b><span>${t("kPending")}</span></div><div class="kpi"><b>${rate}%</b><span>${t("kRate")}</span></div></div>
  <h2>${t("load")}</h2><div class="bars">${load.length?load.map(x=>`<div class="bar"><span>${fmtT(x.tm)}</span><div class="tr"><div class="fl${x.n/capT>.8?" hi":""}" style="width:${Math.min(100,x.n/capT*100)}%"></div></div><span>${x.n} ${t("of")} ${capT}</span></div><div class="split">${t("seat").indoor} ${x.i} · ${t("seat").outdoor} ${x.o}</div>`).join(""):`<div class="empty">${t("none")}</div>`}</div>
  <div class="scroll"><table class="stack"><thead><tr><th>${t("time")}</th><th>${t("code")}</th><th>${t("name")}</th><th>${t("phone")}</th><th>${t("guests")}</th><th>${t("branch")}</th><th>${t("notes")}</th><th>${t("status")}</th></tr></thead><tbody>
@@ -439,7 +451,7 @@ document.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)r
  if(x.id==="savec"){const c=readCfg();cfg=c;A.msg="";post({a:"config",pin,cfg:c}).then(r=>{if(r.ok)A.msg=t("saved");else if(r.err==="pin")logout();else A.msg=t("neterr");render()},()=>{A.msg=t("neterr");render()})}
  if(x.id==="savestf"){x.disabled=true;A.staffMsg="";post({a:"staff",pin,phones:$("#stf").value}).then(r=>{if(r.ok){A.staff=r.staff||"";A.staffDraft=undefined;A.staffMsg=t("saved")}else if(r.err==="pin")return logout(t("badPin"));else A.staffMsg=r.err==="phone"?t("stfE"):t("neterr");render()},()=>{A.staffMsg=t("neterr");render()});return}
  if(x.id==="logout"){logout();return}
- if(x.dataset.at){A.tab=x.dataset.at;C.msg="";if(A.tab==="chat")C.loaded=false;if(A.tab==="banner"&&!E.dirty){E.loaded=false;E.d=null;E.msg=""}return render()}
+ if(x.dataset.at){A.tab=x.dataset.at;C.msg="";if(A.tab==="chat")C.loaded=false;if(ED[A.tab])E=ED[A.tab];if(ED[A.tab]&&!E.dirty){E.loaded=false;E.d=null;E.msg=""}return render()}
  if(x.id==="bnpick"){bnFile.click();return}
  if(x.id==="bnrm"){E.img="";E.src="";E.d.v="";E.d.w=E.d.h=0;bnTouch();return render()}
  if(x.id==="bnsave")return saveBanner();
@@ -459,12 +471,13 @@ addEventListener("hashchange",render);
 
 /* ---------- data ---------- */
 /* Without config.js's SHAHAN_API the page runs on this in-memory stand-in for the Apps Script backend (same rules, nothing saved). */
-function MOCK(){const rows=[],msgs=[];let C=DEF,stf="",bn=null,bimg="";const bl=()=>bnState(bn)==="live";
+function MOCK(){const rows=[],msgs=[];let C=DEF,stf="",bn=null,bimg="",off=null,oimg="";const bl=()=>bnState(bn)==="live";
  const wp=p=>{let d=String(p).replace(/\D/g,"");if(/^05\d{8}$/.test(d))d="966"+d.slice(1);return d};
  const say=(r,dir,kind,text,status)=>msgs.push({time:new Date().toISOString(),phone:wp(r.phone),code:r.code,dir,kind,text,status:status||(dir==="in"?"received":"sent"),name:r.name});const D=()=>+C.dur||90;
  return{async get(p){
   if(p.a==="config")return{ok:true,cfg:C,banner:bl()?bn:null};
   if(p.a==="banner")return{ok:true,banner:bn,img:bimg};
+  if(p.a==="offer")return{ok:true,banner:off,img:oimg,ready:false,sent:0};
   if(p.a==="avail"){const tb={};rows.filter(r=>r.branch===p.branch&&r.date===p.date&&r.status!=="cancelled").forEach(r=>{const k=r.seat+"@"+r.time;tb[k]=(tb[k]||0)+1});return{ok:true,tb}}
   if(p.a==="mine"){const w=Object.fromEntries(String(p.codes||"").split(",").map(x=>x.split(":")));return{ok:true,items:rows.filter(r=>w[r.code]===r.token)}}
   if(p.a==="admin")return{ok:true,staff:stf,rows:rows.filter(r=>r.date===p.date).map(r=>({...r,token:undefined}))};
@@ -477,6 +490,7 @@ function MOCK(){const rows=[],msgs=[];let C=DEF,stf="",bn=null,bimg="";const bl=
   if(q.a==="login")return{ok:true};
   if(q.a==="staff"){const l=q.phones.split(/[,،;]+/).map(wp).filter(Boolean);if(l.length>5||l.some(p=>!/^\d{11,15}$/.test(p)))return{ok:false,err:"phone"};stf=l.join(", ");return{ok:true,staff:stf}}
   if(q.a==="config"){C=q.cfg;return{ok:true}}
+  if(q.a==="offer"){const{img,...b}=q.banner;off={v:"",w:0,h:0,...(off||{}),...b};if(img!==undefined){oimg=img;off.v=img?"m"+Date.now():"";if(!img)off.w=off.h=0}return{ok:true,banner:off}}
   if(q.a==="banner"){const{img,...b}=q.banner;bn={v:"",w:0,h:0,...(bn||{}),...b};if(img!==undefined){bimg=img;bn.v=img?"m"+Date.now():"";if(!img)bn.w=bn.h=0}return{ok:true,banner:bn}}
   if(q.a==="status"){const r=rows.find(x=>x.code===q.code);if(r){if(q.status==="ready"&&r.status!=="ready"){r.ready_at=new Date().toISOString();say(r,"out","shahan_table_ready_5min",`يا هلا ${r.name}، طاولتك جاهزة في شاهان – الواحة سكوير.\nرقم الحجز: ${r.code}\nنرجو الحضور خلال 5 دقائق، وبعدها يُلغى الحجز تلقائيًا.`)}r.status=q.status;if(q.status==="ready")r.ready_sent=!/0000$/.test(r.phone)}return{ok:!!r,sent:r?.ready_sent}}
   if(q.a==="reply"){const r=rows.find(x=>wp(x.phone)===q.phone)||{phone:q.phone,code:q.code,name:""};say(r,"out","reply",q.text);setTimeout(()=>{const m=msgs.filter(x=>x.dir==="out"&&x.phone===q.phone).pop();if(m)m.status="read"},3000);return{ok:true}}

@@ -5,7 +5,7 @@ const mk=()=>{const d=[];const sh={clearContents(){d.length=0},appendRow:r=>{d.p
 const sheets={};const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>sheets[n]=mk()};
 const props={PIN:'1'};const fmt=(d,tz,f)=>{const x=new Date(d.getTime()+3*36e5).toISOString();return f==='yyyy-MM-dd'?x.slice(0,10):f==='HH:mm'?x.slice(11,16):x.slice(0,16).replace('T',' ')};
 const env={SpreadsheetApp:{flush(){},openById:()=>ss,getActive:()=>ss},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}),MimeType:{}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){if(props.BUSY)throw new Error('lock busy')},releaseLock(){}})},Utilities:{parseDate:s=>new Date(s.replace(' ','T')+':00+03:00'),getUuid:()=>crypto.randomUUID(),formatDate:fmt},Logger:{log(){}}};
-const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD,notifyStaff,notify,useMapTemplates}')(...Object.values(env));f.setup();
+const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD,notifyStaff,notify,useMapTemplates,sendOffers}')(...Object.values(env));f.setup();
 const post=b=>f.doPost({postData:{contents:JSON.stringify(b)}});const day=fmt(new Date(Date.now()+864e5),'','yyyy-MM-dd');
 const r=post({a:'book',branch:'b1',date:day,time:'20:00',seat:'outdoor',guests:3,name:'Test',phone:'0500000000',notes:'n',lang:'ar'});
 console.log('book',r.ok,r.err||'');if(!r.ok)process.exit(1);
@@ -64,4 +64,27 @@ bp({on:true,title:{ar:'x'},from:D(1)});chk('scheduled hidden from guests',cg()==
 bp({on:true,title:{ar:'x'},until:D(-1)});chk('ended',cg()===null);bp({on:true,title:{ar:'x'},from:D(0),until:D(0)});chk('one day',!!cg());
 bp({on:false,title:{ar:'x'}});chk('off',cg()===null);bp({on:true,title:{ar:'x'},img:''});chk('picture removed',cg().v===''&&bg().img==='');
 post({a:'config',pin:'1',cfg:f.doGet({parameter:{a:'config'}}).cfg});chk('settings save keeps banner',!!cg());console.log('banner ok');
+// Offers: with every booking, once per booking, never after opting out, never for old bookings, never before approval.
+const ob=(b,pin='1')=>post({a:'offer',pin,banner:b}),iO=f.HEAD.indexOf('offer_sent'),iC=f.HEAD.indexOf('created'),dd=()=>f.sheet();
+const bad2=(n,ok)=>{if(!ok){console.log('FAIL offer: '+n);process.exit(1)}};
+let offers=[],replies=[],ups=0;env.Utilities.base64Decode=s=>s;env.Utilities.newBlob=(b,t)=>({b,t});
+globalThis.UrlFetchApp.fetch=(u,o)=>{let d={messages:[{id:'x'}]};if(/\/media$/.test(u)){ups++;d={id:'media1'}}else if(/\/messages$/.test(u)){const j=JSON.parse(o.payload);if(j.type==='text')replies.push(j.to);else if(j.template.name==='shahan_offer')offers.push(j)}return{getResponseCode:()=>200,getContentText:()=>JSON.stringify(d)}};
+bad2('pin',ob({on:true},'9').err==='pin'&&f.doGet({parameter:{a:'offer',pin:'9'}}).err==='pin');
+bad2('needs everything',ob({on:true,title:{ar:'أ'},text:{ar:'ب'}}).err==='need');
+const O1={on:true,title:{ar:'أمسية'},text:{ar:'سطر\nثاني'},img:'data:image/jpeg;base64,AAAA',w:3,h:1};bad2('saved',ob(O1).ok);
+const bk=(phone,mins=5)=>{const x=post({a:'book',branch:'b1',date:day,time:'15:00',seat:'indoor',guests:1,name:'Z',phone,lang:'ar'});const n=dd().getLastRow();dd().getRange(n,iC+1).setValue(fmt(new Date(Date.now()-mins*6e4),'','yyyy-MM-dd HH:mm').slice(0,16));return{...x.booking,n}};
+const mark=b=>dd().getRange(b.n,1,1,1).getDisplayValues()[0][iO];
+delete props.WA_TOKEN;const y=bk('0511111111'),old=bk('0533333333',90),fresh=bk('0544444444',0);props.WA_TOKEN='t';
+f.sendOffers();bad2('waits for approval',offers.length===0);props.WA_OFFER='1';f.sendOffers();
+bad2('new bookings only',offers.length===1&&offers[0].to==='966511111111'&&mark(old)===''&&mark(fresh)==='');
+bad2('one line values',offers[0].template.components[1].parameters[2].text==='سطر ثاني'&&offers[0].template.components[0].parameters[0].image.id==='media1');
+f.sendOffers();bad2('once per booking',offers.length===1);delete props.WA_TOKEN;bk('+966 51 111 1111');props.WA_TOKEN='t';f.sendOffers();bad2('every booking',offers.length===2);
+bad2('count',f.doGet({parameter:{a:'offer',pin:'1'}}).sent===2);
+delete props.WA_TOKEN;const s1b=bk('0566666666');props.WA_TOKEN='t';
+const say=t=>post({a:'wa_in',key:'k',body:{entry:[{changes:[{value:{metadata:{phone_number_id:'9'},messages:[{from:'966566666666',id:'q',type:'button',button:{text:t}}]}}]}]}});
+say('وين الموقع إيقاف السيارات؟');bad2('normal message is not opt-out',replies.length===0);say('إيقاف العروض');f.sendOffers();bad2('opt-out',replies.length===1&&offers.length===2&&mark(s1b)==='skip');delete props.WA_TOKEN;const s2b=bk('0566666666');props.WA_TOKEN='t';f.sendOffers();bad2('stays opted out',offers.length===2&&mark(s2b)==='skip');
+delete props.WA_TOKEN;const cx=bk('0577777777');post({a:'cancel',code:cx.code,token:cx.token});const g1=bk('0588888888');props.WA_TOKEN='t';f.sendOffers();
+bad2('cancelled skipped, picture uploaded once',offers.length===3&&offers[2].to==='966588888888'&&ups===1);
+ob({...O1,on:false,img:undefined});delete props.WA_TOKEN;bk('0599999999');props.WA_TOKEN='t';f.sendOffers();bad2('off',offers.length===3);
+bad2('banner untouched',cg()!==undefined&&f.doGet({parameter:{a:'offer',pin:'1'}}).banner.title.ar==='أمسية');delete props.WA_TOKEN;delete props.WA_OFFER;console.log('offers ok');
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));
