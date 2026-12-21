@@ -16,7 +16,7 @@ const SHEET = 'Bookings';
 const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status', 'lang', 'reminded', 'whatsapp', 'ready_at'];
 const STATUSES = ['pending', 'confirmed', 'ready', 'seated', 'done', 'noshow', 'cancelled'];
 // WhatsApp message templates, created in Meta WhatsApp Manager in ar, en and ur (see WHATSAPP.md).
-const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_15min', ready: 'shahan_table_ready_5min', readyOld: 'shahan_table_ready', staff: 'shahan_new_booking' };
+const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_15min', ready: 'shahan_table_ready_5min', readyOld: 'shahan_table_ready', staff: 'shahan_new_booking', ticketMap: 'shahan_ticket_map', reminderMap: 'shahan_reminder_map' };
 // WhatsApp conversation log for the dashboard chat tab (one row per message, in or out).
 const MSHEET = 'Messages';
 const MHEAD = ['time', 'phone', 'code', 'dir', 'kind', 'text', 'status', 'wamid', 'name'];
@@ -294,14 +294,18 @@ function notify(r, kind) {
       if (out !== 'off') logMsg({ phone: to, code: r.code, dir: 'out', kind: tpl, text: tplText(tpl, P('ar')) + (img ? '\n[🎟]' : ''), status: /^sent/.test(out) ? 'sent' : out, wamid: /^sent/.test(out) ? WA_LAST : '', name: nm });
       return out;
     };
+    // Versions with the map button, once useMapTemplates() has seen Meta approve them.
+    const map = PropertiesService.getScriptProperties().getProperty('WA_MAP') === '1';
     let out;
     if (kind === 'confirmed') {
       // Ticket image + short text; if the ticket template or image is not available, send the text-only confirmation.
       let img = null; try { if (PropertiesService.getScriptProperties().getProperty('WA_PHONE_ID')) img = waMedia(ticketImage(r, nm)); } catch (e) { console.error('ticket image: ' + e); }
-      out = img ? send(TPL.ticket, L => [nm, br(L), r.code], img) : 'no-image';
+      out = img && map ? send(TPL.ticketMap, L => [nm, br(L), r.code], img) : 'no-image';
+      if (img && !/^sent/.test(out)) out = send(TPL.ticket, L => [nm, br(L), r.code], img);
       if (!/^sent/.test(out)) out = send(TPL.confirmed, L => [nm, br(L), fmtDate(r.date, L), fmtTime(r.time, L), String(r.guests), r.code]) + (img ? ' (text)' : ' (text, no image)');
     } else if (kind === 'reminder') {
-      out = send(TPL.reminder, L => [nm, fmtTime(r.time, L), br(L)]);
+      out = map ? send(TPL.reminderMap, L => [nm, fmtTime(r.time, L), br(L)]) : '';
+      if (!/^sent/.test(out)) out = send(TPL.reminder, L => [nm, fmtTime(r.time, L), br(L)]);
     } else {
       out = send(TPL.ready, L => [nm, br(L), r.code]);
       if (!/^sent/.test(out)) out = send(TPL.readyOld, L => [nm, br(L)]) + ' (old)';
@@ -446,6 +450,8 @@ function tplText(tpl, P) {
     shahan_booking_confirmed: p => `تم تأكيد حجزك يا ${p[0]} في شاهان – ${p[1]}\n${p[2]} · ${p[3]} · ${p[4]} أشخاص\nرقم الحجز: ${p[5]}`,
     shahan_reminder_15min: p => `تذكير يا ${p[0]}: موعد حجزك الساعة ${p[1]} في شاهان – ${p[2]}، بعد 15 دقيقة. بانتظارك!`,
     shahan_table_ready_5min: p => `يا هلا ${p[0]}، طاولتك جاهزة في شاهان – ${p[1]}.\nرقم الحجز: ${p[2]}\nنرجو الحضور خلال 5 دقائق، وبعدها يُلغى الحجز تلقائيًا.`,
+    shahan_ticket_map: p => MAP_TEXT.ticket.replace(/{{(\d)}}/g, (_, i) => p[i - 1]) + '\n[' + MAP_BTN + ']',
+    shahan_reminder_map: p => MAP_TEXT.reminder.replace(/{{(\d)}}/g, (_, i) => p[i - 1]) + '\n[' + MAP_BTN + ']',
     shahan_table_ready: p => `يا هلا ${p[0]}، طاولتك جاهزة في شاهان – ${p[1]}.`
   }[tpl];
   return f ? f(P) : tpl + ': ' + P.join(' · ');
@@ -593,6 +599,35 @@ function connectNumber() {
   if (!r.success) { Logger.log('register failed: ' + JSON.stringify(r.error || r)); return; }
   p.setProperty('WA_PHONE_ID', n[0].id);
   Logger.log('Connected ' + n[0].display_phone_number + '; WA_PHONE_ID = ' + n[0].id);
+}
+/* ---------- Messages with the map button ---------- */
+const MAP_URL = 'https://www.google.com/maps?q=Shahan&ftid=0x3e2f0300405a76f7:0xdac337058f1367ca';
+const MAP_BTN = 'التوجه للموقع';
+const MAP_TEXT = {
+  ticket: 'أهلًا {{1}}، تم تأكيد حجزك في شاهان – {{2}}.\nرقم الحجز: {{3}}\nالعنوان: حي الواحة، شارع عثمان بن عفان\n\nتذكرتك مرفقة، والموقع في الزر تحت. نتشرف بزيارتك.',
+  reminder: 'تذكير يا {{1}}: موعد حجزك الساعة {{2}} في شاهان – {{3}}، بعد 15 دقيقة. بانتظارك!'
+};
+// Run once: sends the two templates to Meta for approval. The sample ticket holds made-up details.
+function createMapTemplates() {
+  const t = PropertiesService.getScriptProperties().getProperty('WA_TOKEN');
+  const app = waApi('get', 'debug_token?input_token=' + encodeURIComponent(t)).data.app_id;
+  const blob = UrlFetchApp.fetch(ticketImage({ code: 'S1A2B3', branch: 'b1', date: today(), time: '20:00', guests: 4, seat: 'indoor', phone: '0500000000' }, 'محمد')).getBlob();
+  const up = waApi('post', app + '/uploads?file_name=ticket.png&file_type=image/png&file_length=' + blob.getBytes().length);
+  if (!up.id) { Logger.log('upload start: ' + JSON.stringify(up)); return; }
+  const h = JSON.parse(UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + up.id, { method: 'post', muteHttpExceptions: true, contentType: 'image/png', headers: { Authorization: 'OAuth ' + t, file_offset: '0' }, payload: blob.getBytes() }).getContentText()).h;
+  if (!h) { Logger.log('upload failed'); return; }
+  const btn = { type: 'BUTTONS', buttons: [{ type: 'URL', text: MAP_BTN, url: MAP_URL }] };
+  const add = (name, comps) => Logger.log(name + ': ' + JSON.stringify(waApi('post', WABA_ID + '/message_templates', { name, language: 'ar', category: 'UTILITY', components: comps })));
+  add(TPL.ticketMap, [{ type: 'HEADER', format: 'IMAGE', example: { header_handle: [h] } }, { type: 'BODY', text: MAP_TEXT.ticket, example: { body_text: [['محمد', 'الواحة سكوير', 'S1A2B3']] } }, btn]);
+  add(TPL.reminderMap, [{ type: 'BODY', text: MAP_TEXT.reminder, example: { body_text: [['محمد', '8:00 م', 'الواحة سكوير']] } }, btn]);
+}
+// Run after submitting: switches bookings to the map versions only when Meta has approved both as Utility.
+function useMapTemplates() {
+  const d = waApi('get', WABA_ID + '/message_templates?fields=name,status,category,rejected_reason&limit=200').data || [];
+  const m = [TPL.ticketMap, TPL.reminderMap].map(n => d.find(x => x.name === n) || { name: n, status: 'MISSING' });
+  const ok = m.every(x => x.status === 'APPROVED' && x.category === 'UTILITY');
+  if (ok) PropertiesService.getScriptProperties().setProperty('WA_MAP', '1');
+  Logger.log(m.map(x => [x.name, x.status, x.category, x.rejected_reason].join(' ')).join('\n') + '\nswitched on: ' + ok);
 }
 // Read-only: why messages may not be delivered (Meta's own health report for the sender number, and the state of each template).
 function checkHealth() {

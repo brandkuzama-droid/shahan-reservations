@@ -5,7 +5,7 @@ const mk=()=>{const d=[];const sh={appendRow:r=>{d.push(r.slice())},getLastRow:(
 const sheets={};const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>sheets[n]=mk()};
 const props={PIN:'1'};const fmt=(d,tz,f)=>{const x=new Date(d.getTime()+3*36e5).toISOString();return f==='yyyy-MM-dd'?x.slice(0,10):f==='HH:mm'?x.slice(11,16):x.slice(0,16).replace('T',' ')};
 const env={SpreadsheetApp:{flush(){},openById:()=>ss,getActive:()=>ss},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}),MimeType:{}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){if(props.BUSY)throw new Error('lock busy')},releaseLock(){}})},Utilities:{parseDate:s=>new Date(s.replace(' ','T')+':00+03:00'),getUuid:()=>crypto.randomUUID(),formatDate:fmt},Logger:{log(){}}};
-const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD,notifyStaff}')(...Object.values(env));f.setup();
+const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD,notifyStaff,notify}')(...Object.values(env));f.setup();
 const post=b=>f.doPost({postData:{contents:JSON.stringify(b)}});const day=fmt(new Date(Date.now()+864e5),'','yyyy-MM-dd');
 const r=post({a:'book',branch:'b1',date:day,time:'20:00',seat:'outdoor',guests:3,name:'Test',phone:'0500000000',notes:'n',lang:'ar'});
 console.log('book',r.ok,r.err||'');if(!r.ok)process.exit(1);
@@ -33,4 +33,12 @@ if(six.ok||!five.ok||batch.length!==5||JSON.parse(batch[4].payload).to!=='966550
 const ch=f.doGet({parameter:{a:'chats',pin:'1'}}).chats.map(c=>c.phone);
 if(ch.some(p=>p.startsWith('96655000000'))){console.log('FAIL staff in chat',ch);process.exit(1)}
 console.log('staff kept out of chat');delete props.STAFF_PHONES;
+// Map button: old reminder until switched on, then the new one, and back to the old one if Meta refuses it.
+let used=[],bad=false;globalThis.UrlFetchApp.fetch=(u,o)=>{const n=JSON.parse(o.payload).template.name;used.push(n);const no=bad&&/_map$/.test(n);return{getResponseCode:()=>no?400:200,getContentText:()=>JSON.stringify(no?{error:{code:132001,message:'x'}}:{messages:[{id:'m'}]})}};
+const nb={code:'S2',branch:'b1',date:day,time:'20:00',guests:2,name:'A',phone:'0500000000',lang:'ar'};
+f.notify(nb,'reminder');props.WA_MAP='1';f.notify(nb,'reminder');bad=true;const last=f.notify(nb,'reminder');
+console.log('map button:',used.join(' '),last);
+if(used.join()!=='shahan_reminder_15min,shahan_reminder_map,shahan_reminder_map,shahan_reminder_15min'||last!=='sent'){console.log('FAIL map');process.exit(1)}
+if(!JSON.stringify(f.doGet({parameter:{a:'chats',pin:'1'}})).includes('التوجه للموقع')){console.log('FAIL map text in chat');process.exit(1)}
+delete props.WA_MAP;delete props.WA_TOKEN;
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));
