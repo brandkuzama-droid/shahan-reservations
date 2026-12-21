@@ -87,8 +87,14 @@ function rows() {
 const pub = r => ({ code: r.code, branch: r.branch, date: r.date, time: r.time, seat: r.seat, guests: r.guests, status: r.status });
 const pinOk = p => p && String(p) === PropertiesService.getScriptProperties().getProperty('PIN');
 
-// True only when WhatsApp accepted the "table ready" message for this booking.
-const readySent = r => /^ready: sent/.test(r.whatsapp || '');
+// Booking codes whose "table ready" message really reached the phone. "sent" only means Meta accepted it; delivery comes later through the webhook.
+function readyDelivered() {
+  const sh = msheet(), out = {}; if (sh.getLastRow() < 2) return out;
+  const c = h => MHEAD.indexOf(h);
+  sh.getRange(2, 1, sh.getLastRow() - 1, MHEAD.length).getDisplayValues()
+    .forEach(v => { if (/^shahan_table_ready/.test(v[c('kind')]) && /^(delivered|read)$/.test(v[c('status')])) out[v[c('code')]] = 1; });
+  return out;
+}
 
 /* ---------- reads ---------- */
 function doGet(e) {
@@ -108,7 +114,8 @@ function doGet(e) {
     }
     if (q.a === 'admin') {
       if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
-      return json({ ok: true, staff: staffPhones().join(', '), rows: rows().filter(r => r.date === q.date).map(r => Object.assign(pub(r), { name: r.name, phone: r.phone, notes: r.notes, created: r.created, ready_at: r.ready_at, ready_sent: readySent(r) })) });
+      const got = readyDelivered();
+      return json({ ok: true, staff: staffPhones().join(', '), rows: rows().filter(r => r.date === q.date).map(r => Object.assign(pub(r), { name: r.name, phone: r.phone, notes: r.notes, created: r.created, ready_at: r.ready_at, ready_sent: !!got[r.code] })) });
     }
     if (q.a === 'chats') {
       if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
@@ -146,8 +153,8 @@ function doPost(e) {
       sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue(q.status);
       if (q.status === 'ready' && r.status !== 'ready') {
         sheet().getRange(r._row, HEAD.indexOf('ready_at') + 1).setValue(new Date().toISOString());
-        const out = notify(Object.assign(r, { status: 'ready' }), 'ready');
-        return json({ ok: true, sent: /^sent/.test(out) });
+        notify(Object.assign(r, { status: 'ready' }), 'ready');
+        return json({ ok: true, sent: false }); // not delivered yet; the dashboard picks up delivery on its next refresh
       }
       return json({ ok: true });
     }
@@ -310,10 +317,10 @@ function startOf(b, r) {
 function sendReminders() {
   const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
   try {
-    const c = cfg(); const now = Date.now(); const col = HEAD.indexOf('reminded') + 1;
+    const c = cfg(); const now = Date.now(); const col = HEAD.indexOf('reminded') + 1; const got = readyDelivered();
     rows().forEach(r => {
-      // Never cancel a guest who was not told: if the message failed, the cashier calls instead.
-      if (r.status === 'ready' && readySent(r) && r.ready_at && now - new Date(r.ready_at).getTime() > NOSHOW_MIN * 60000) {
+      // Never cancel a guest who was not told: without confirmed delivery the cashier calls instead.
+      if (r.status === 'ready' && got[r.code] && r.ready_at && now - new Date(r.ready_at).getTime() > NOSHOW_MIN * 60000) {
         sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue('cancelled');
         sheet().getRange(r._row, HEAD.indexOf('notes') + 1).setValue(clean((r.notes ? r.notes + ' | ' : '') + 'auto-cancelled: no show ' + NOSHOW_MIN + ' min after table ready', 400));
         return;
@@ -470,7 +477,7 @@ function waInbound(body) {
       if (!cell) return;
       const sc = msheet().getRange(cell.getRow(), MHEAD.indexOf('status') + 1);
       const cur = sc.getValue();
-      if ((rank[st.status] || 0) > (rank[cur] || 0)) sc.setValue(st.status === 'failed' && st.errors ? 'failed: ' + (st.errors[0].title || st.errors[0].code) : st.status);
+      if ((rank[st.status] || 0) > (rank[cur] || 0)) sc.setValue(st.status === 'failed' && st.errors ? 'failed: ' + [st.errors[0].code, st.errors[0].title, st.errors[0].error_data && st.errors[0].error_data.details].filter(Boolean).join(' | ') : st.status);
     });
   }));
   return { ok: true, n };

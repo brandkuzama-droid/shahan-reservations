@@ -4,11 +4,18 @@ const mk=()=>{const d=[];const sh={getLastRow:()=>d.length,getLastColumn:()=>d[0
  getRange:(r,c,n=1,m=1)=>{const o={setNumberFormat:()=>o,setFontWeight:()=>o,setValue:v=>{d[r-1][c-1]=v;return o},setValues:v=>{if(v.length!==n||v[0].length!==m)throw new Error('columns: data '+v[0].length+', range '+m);v.forEach((x,i)=>d[r-1+i]=x.slice());return o},getDisplayValues:()=>d.slice(r-1,r-1+n)};return o},d};return sh};
 const sheets={};const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>sheets[n]=mk()};
 const props={PIN:'1'};const fmt=(d,tz,f)=>{const x=new Date(d.getTime()+3*36e5).toISOString();return f==='yyyy-MM-dd'?x.slice(0,10):f==='HH:mm'?x.slice(11,16):x.slice(0,16).replace('T',' ')};
-const env={SpreadsheetApp:{openById:()=>ss,getActive:()=>ss},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}),MimeType:{}},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},Utilities:{getUuid:()=>crypto.randomUUID(),formatDate:fmt},Logger:{log(){}}};
-const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost}')(...Object.values(env));f.setup();
+const env={SpreadsheetApp:{openById:()=>ss,getActive:()=>ss},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}),MimeType:{}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){},releaseLock(){}})},Utilities:{parseDate:s=>new Date(s.replace(' ','T')+':00+03:00'),getUuid:()=>crypto.randomUUID(),formatDate:fmt},Logger:{log(){}}};
+const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD}')(...Object.values(env));f.setup();
 const post=b=>f.doPost({postData:{contents:JSON.stringify(b)}});const day=fmt(new Date(Date.now()+864e5),'','yyyy-MM-dd');
 const r=post({a:'book',branch:'b1',date:day,time:'20:00',seat:'outdoor',guests:3,name:'Test',phone:'0500000000',notes:'n',lang:'ar'});
 console.log('book',r.ok,r.err||'');if(!r.ok)process.exit(1);
 console.log('ready',post({a:'status',pin:'1',code:r.booking.code,status:'ready'}));
 const a=f.doGet({parameter:{a:'admin',pin:'1',date:day}}).rows[0];console.log(a.status,!!a.ready_at,a.guests,a.seat,a.notes);
+// Auto-cancel needs proof of delivery, not just "sent".
+const st=()=>f.doGet({parameter:{a:'admin',pin:'1',date:day}}).rows[0];
+const log=s=>f.logMsg({code:r.booking.code,phone:'966500000000',dir:'out',kind:'shahan_table_ready_5min',status:s,text:'x'});
+f.sheet().getRange(2,f.HEAD.indexOf('ready_at')+1).setValue(new Date(Date.now()-6*6e4).toISOString());
+log('sent');f.sendReminders();const s1=st();log('delivered');const s2=st();f.sendReminders();const s3=st();
+console.log('accepted only:',s1.status,s1.ready_sent,'| delivered:',s2.ready_sent,s3.status);
+if(s1.status!=='ready'||s1.ready_sent||!s2.ready_sent||s3.status!=='cancelled'){console.log('FAIL auto-cancel');process.exit(1)}
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));
