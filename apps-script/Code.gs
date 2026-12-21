@@ -230,7 +230,20 @@ function waPhone(p) {
   return d;
 }
 let WA_LAST = '';   // id of the last message waSend sent, for delivery/read updates
-function waSend(to, name, lang, params, imageLink) {
+// Uploads the picture to WhatsApp and returns its media id. A link that Meta cannot open fails silently after "sent"; an upload fails here, where we can fall back to text.
+function waMedia(url) {
+  const p = PropertiesService.getScriptProperties(); const id = p.getProperty('WA_PHONE_ID');
+  if (!id || !url) return null;
+  const blob = UrlFetchApp.fetch(url).getBlob().setContentType('image/png').setName('ticket.png');
+  const res = UrlFetchApp.fetch('https://graph.facebook.com/v21.0/' + id + '/media', {
+    method: 'post', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + p.getProperty('WA_TOKEN') },
+    payload: { messaging_product: 'whatsapp', type: 'image/png', file: blob }
+  });
+  const d = JSON.parse(res.getContentText());
+  if (!d.id) throw new Error('media: ' + res.getContentText().slice(0, 300));
+  return d.id;
+}
+function waSend(to, name, lang, params, imageId) {
   const p = PropertiesService.getScriptProperties();
   const token = p.getProperty('WA_TOKEN'), id = p.getProperty('WA_PHONE_ID');
   if (!token || !id) return 'off';
@@ -239,7 +252,7 @@ function waSend(to, name, lang, params, imageLink) {
     headers: { Authorization: 'Bearer ' + token },
     payload: JSON.stringify({
       messaging_product: 'whatsapp', to, type: 'template',
-      template: { name, language: { code: lang }, components: (imageLink ? [{ type: 'header', parameters: [{ type: 'image', image: { link: imageLink } }] }] : []).concat([{ type: 'body', parameters: params.map(t => ({ type: 'text', text: String(t) })) }]) }
+      template: { name, language: { code: lang }, components: (imageId ? [{ type: 'header', parameters: [{ type: 'image', image: { id: imageId } }] }] : []).concat([{ type: 'body', parameters: params.map(t => ({ type: 'text', text: String(t) })) }]) }
     })
   });
   const c = res.getResponseCode();
@@ -266,7 +279,7 @@ function notify(r, kind) {
     let out;
     if (kind === 'confirmed') {
       // Ticket image + short text; if the ticket template or image is not available, send the text-only confirmation.
-      let img = null; try { img = ticketImage(r, nm); } catch (e) { img = null; }
+      let img = null; try { if (PropertiesService.getScriptProperties().getProperty('WA_PHONE_ID')) img = waMedia(ticketImage(r, nm)); } catch (e) { console.error('ticket image: ' + e); }
       out = img ? send(TPL.ticket, L => [nm, br(L), r.code], img) : 'no-image';
       if (!/^sent/.test(out)) out = send(TPL.confirmed, L => [nm, br(L), fmtDate(r.date, L), fmtTime(r.time, L), String(r.guests), r.code]) + (img ? ' (text)' : ' (text, no image)');
     } else if (kind === 'reminder') {
@@ -556,4 +569,12 @@ function checkHealth() {
   Logger.log(JSON.stringify(h, null, 1));
   const t = waApi('get', WABA_ID + '/message_templates?fields=name,status,language,rejected_reason&limit=100');
   Logger.log(t.error ? JSON.stringify(t.error) : t.data.filter(x => /^shahan/.test(x.name)).map(x => x.name + ' ' + x.language + ' ' + x.status).join('\n'));
+}
+// Sends the text confirmation and then the ticket to the phone of the newest booking named "اختبار…", to see which one arrives.
+function testDelivery() {
+  const r = rows().filter(x => /^اختبار/.test(x.name)).pop(); if (!r) { Logger.log('No test booking'); return; }
+  const to = waPhone(r.phone), br = cfg().branches[0].name.ar;
+  Logger.log('text: ' + waSend(to, TPL.confirmed, 'ar', [r.name, br, fmtDate(r.date, 'ar'), fmtTime(r.time, 'ar'), String(r.guests), r.code]) + ' ' + WA_LAST);
+  const id = waMedia(ticketImage(r, r.name)); Logger.log('uploaded image: ' + !!id);
+  Logger.log('ticket: ' + waSend(to, TPL.ticket, 'ar', [r.name, br, r.code], id) + ' ' + WA_LAST);
 }
