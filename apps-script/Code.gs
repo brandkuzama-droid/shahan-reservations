@@ -603,3 +603,14 @@ function reconnectNumber() {
   Logger.log('register: ' + JSON.stringify(r.error || r));
   if (r.success) { Utilities.sleep(5000); testDelivery(); }
 }
+// Diagnosis: number health, then a plain reply and a template to the newest "اختبار…" booking's phone, both logged so delivery reports land in Messages.
+function testBoth() {
+  const id = PropertiesService.getScriptProperties().getProperty('WA_PHONE_ID');
+  Logger.log(JSON.stringify(waApi('get', id + '?fields=status,name_status,platform_type,account_mode,throughput,health_status')));
+  const r = rows().filter(x => /^اختبار/.test(x.name)).pop(); if (!r) return;
+  const to = waPhone(r.phone), t = 'تجربة رد من شاهان';
+  const a = waText(to, t); logMsg({ phone: to, code: r.code, dir: 'out', kind: 'reply', text: t, status: a.status, wamid: a.id, name: r.name });
+  const P = [r.name, fmtTime(r.time, 'ar'), cfg().branches[0].name.ar];
+  const b = waSend(to, TPL.reminder, 'ar', P); logMsg({ phone: to, code: r.code, dir: 'out', kind: TPL.reminder, text: tplText(TPL.reminder, P), status: b, wamid: WA_LAST, name: r.name });
+  Logger.log('reply: ' + a.status + ' | template: ' + b);
+}
