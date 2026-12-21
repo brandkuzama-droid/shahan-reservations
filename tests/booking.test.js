@@ -1,10 +1,10 @@
 // Runs the real Code.gs against an in-memory sheet that, like Google's, rejects a size mismatch.
 const fs=require('fs');const g=fs.readFileSync(process.argv[2],'utf8');
-const mk=()=>{const d=[];const sh={getLastRow:()=>d.length,getLastColumn:()=>d[0]?d[0].length:0,setFrozenRows(){},hideColumns(){},getDataRange:()=>({getDisplayValues:()=>d.map(r=>r.map(String))}),
+const mk=()=>{const d=[];const sh={appendRow:r=>{d.push(r.slice())},getLastRow:()=>d.length,getLastColumn:()=>d[0]?d[0].length:0,setFrozenRows(){},hideColumns(){},getDataRange:()=>({getDisplayValues:()=>d.map(r=>r.map(String))}),
  getRange:(r,c,n=1,m=1)=>{const o={setNumberFormat:()=>o,setFontWeight:()=>o,setValue:v=>{d[r-1][c-1]=v;return o},setValues:v=>{if(v.length!==n||v[0].length!==m)throw new Error('columns: data '+v[0].length+', range '+m);v.forEach((x,i)=>d[r-1+i]=x.slice());return o},getDisplayValues:()=>d.slice(r-1,r-1+n)};return o},d};return sh};
 const sheets={};const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>sheets[n]=mk()};
 const props={PIN:'1'};const fmt=(d,tz,f)=>{const x=new Date(d.getTime()+3*36e5).toISOString();return f==='yyyy-MM-dd'?x.slice(0,10):f==='HH:mm'?x.slice(11,16):x.slice(0,16).replace('T',' ')};
-const env={SpreadsheetApp:{openById:()=>ss,getActive:()=>ss},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}),MimeType:{}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){},releaseLock(){}})},Utilities:{parseDate:s=>new Date(s.replace(' ','T')+':00+03:00'),getUuid:()=>crypto.randomUUID(),formatDate:fmt},Logger:{log(){}}};
+const env={SpreadsheetApp:{flush(){},openById:()=>ss,getActive:()=>ss},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}),MimeType:{}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){if(props.BUSY)throw new Error('lock busy')},releaseLock(){}})},Utilities:{parseDate:s=>new Date(s.replace(' ','T')+':00+03:00'),getUuid:()=>crypto.randomUUID(),formatDate:fmt},Logger:{log(){}}};
 const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD}')(...Object.values(env));f.setup();
 const post=b=>f.doPost({postData:{contents:JSON.stringify(b)}});const day=fmt(new Date(Date.now()+864e5),'','yyyy-MM-dd');
 const r=post({a:'book',branch:'b1',date:day,time:'20:00',seat:'outdoor',guests:3,name:'Test',phone:'0500000000',notes:'n',lang:'ar'});
@@ -18,4 +18,9 @@ f.sheet().getRange(2,f.HEAD.indexOf('ready_at')+1).setValue(new Date(Date.now()-
 log('sent');f.sendReminders();const s1=st();log('delivered');const s2=st();f.sendReminders();const s3=st();
 console.log('accepted only:',s1.status,s1.ready_sent,'| delivered:',s2.ready_sent,s3.status);
 if(s1.status!=='ready'||s1.ready_sent||!s2.ready_sent||s3.status!=='cancelled'){console.log('FAIL auto-cancel');process.exit(1)}
+// A busy booking lock must not stop webhooks, and webhooks must not need it.
+props.WH_KEY='k';props.WA_PHONE_ID='9';props.BUSY=1;
+const wb=id=>post({a:'wa_in',key:'k',body:{entry:[{changes:[{value:{metadata:{phone_number_id:id},messages:[{from:'966511111111',id:'w1',type:'text',timestamp:'1790000000',text:{body:'hi'}}]}}]}]}});
+const own=wb('9'),other=wb('8');delete props.BUSY;console.log('webhook while busy:',own.n,'other number:',other.n);
+if(own.n!==1||other.n!==0){console.log('FAIL webhook');process.exit(1)}
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));

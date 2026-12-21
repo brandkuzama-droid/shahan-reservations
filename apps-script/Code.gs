@@ -129,64 +129,75 @@ function doGet(e) {
 function doPost(e) {
   let q;
   try { q = JSON.parse(e.postData.contents); } catch (err) { return json({ ok: false, err: 'body' }); }
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(20000);
-    if (q.a === 'book') return json(book(q));
-    if (q.a === 'cancel') {
-      const r = rows().find(x => x.code === q.code && x.token === q.token);
-      if (!r) return json({ ok: false, err: 'notfound' });
-      sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue('cancelled');
-      return json({ ok: true });
-    }
-    if (q.a === 'wa_in') {
+  // Webhook traffic never takes the booking lock, so a slow report from Meta cannot block guests from booking.
+  if (q.a === 'wa_in') {
+    try {
       const key = PropertiesService.getScriptProperties().getProperty('WH_KEY');
       if (!key || q.key !== key) return json({ ok: false, err: 'key' });
       return json(waInbound(q.body || {}));
-    }
-    if (q.a === 'login') return json({ ok: pinOk(q.pin), err: pinOk(q.pin) ? '' : 'pin' });
-    if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
-    if (q.a === 'status') {
-      if (STATUSES.indexOf(q.status) < 0) return json({ ok: false, err: 'status' });
-      const r = rows().find(x => x.code === q.code);
-      if (!r) return json({ ok: false, err: 'notfound' });
-      sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue(q.status);
-      if (q.status === 'ready' && r.status !== 'ready') {
-        sheet().getRange(r._row, HEAD.indexOf('ready_at') + 1).setValue(new Date().toISOString());
-        notify(Object.assign(r, { status: 'ready' }), 'ready');
-        return json({ ok: true, sent: false }); // not delivered yet; the dashboard picks up delivery on its next refresh
-      }
-      return json({ ok: true });
-    }
-    if (q.a === 'staff') {
-      // Numbers that get a WhatsApp message for every new booking (up to 3). Kept out of the public config.
-      const list = String(q.phones || '').split(/[,،;\n]+/).map(waPhone).filter(Boolean);
-      if (list.length > 3 || list.some(p => !/^\d{11,15}$/.test(p))) return json({ ok: false, err: 'phone' });
-      PropertiesService.getScriptProperties().setProperty('STAFF_PHONES', list.join(','));
-      return json({ ok: true, staff: list.join(', ') });
-    }
-    if (q.a === 'reply') {
-      const to = waPhone(q.phone || ''); const text = String(q.text || '').trim().slice(0, 1500);
-      if (to.length < 8 || !text) return json({ ok: false, err: 'fill' });
-      const out = waText(to, text);
-      logMsg({ phone: to, code: q.code || '', dir: 'out', kind: 'reply', text, status: out.status, wamid: out.id });
-      return json({ ok: /^sent/.test(out.status), err: out.window ? 'window' : (/^sent/.test(out.status) ? '' : out.status) });
-    }
-    if (q.a === 'config') {
-      const s = JSON.stringify(q.cfg || {});
-      if (!q.cfg || !Array.isArray(q.cfg.branches) || s.length > 8500) return json({ ok: false, err: 'config' });
-      PropertiesService.getScriptProperties().setProperty('CFG', s);
-      return json({ ok: true });
-    }
-    return json({ ok: false, err: 'action' });
+    } catch (err) { return json({ ok: false, err: String(err.message || err) }); }
+  }
+  const lock = LockService.getScriptLock(), later = [];
+  let out;
+  try {
+    lock.waitLock(20000);
+    out = write(q, later);
+    SpreadsheetApp.flush();
   } catch (err) {
     return json({ ok: false, err: String(err.message || err) });
   } finally {
     lock.releaseLock();
   }
+  later.forEach(f => { try { f(); } catch (err) { console.error('after save: ' + err); } }); // WhatsApp goes out after the change is saved and the lock is free
+  return out;
+}
+// Everything that changes data, under the lock. Messages to send are added to `later`.
+function write(q, later) {
+  if (q.a === 'book') return json(book(q, later));
+  if (q.a === 'cancel') {
+    const r = rows().find(x => x.code === q.code && x.token === q.token);
+    if (!r) return json({ ok: false, err: 'notfound' });
+    sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue('cancelled');
+    return json({ ok: true });
+  }
+  if (q.a === 'login') return json({ ok: pinOk(q.pin), err: pinOk(q.pin) ? '' : 'pin' });
+  if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
+  if (q.a === 'status') {
+    if (STATUSES.indexOf(q.status) < 0) return json({ ok: false, err: 'status' });
+    const r = rows().find(x => x.code === q.code);
+    if (!r) return json({ ok: false, err: 'notfound' });
+    sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue(q.status);
+    if (q.status === 'ready' && r.status !== 'ready') {
+      sheet().getRange(r._row, HEAD.indexOf('ready_at') + 1).setValue(new Date().toISOString());
+      later.push(() => notify(Object.assign(r, { status: 'ready' }), 'ready'));
+      return json({ ok: true, sent: false }); // not delivered yet; the dashboard picks up delivery on its next refresh
+    }
+    return json({ ok: true });
+  }
+  if (q.a === 'staff') {
+    // Numbers that get a WhatsApp message for every new booking (up to 3). Kept out of the public config.
+    const list = String(q.phones || '').split(/[,،;\n]+/).map(waPhone).filter(Boolean);
+    if (list.length > 3 || list.some(p => !/^\d{11,15}$/.test(p))) return json({ ok: false, err: 'phone' });
+    PropertiesService.getScriptProperties().setProperty('STAFF_PHONES', list.join(','));
+    return json({ ok: true, staff: list.join(', ') });
+  }
+  if (q.a === 'reply') {
+    const to = waPhone(q.phone || ''); const text = String(q.text || '').trim().slice(0, 1500);
+    if (to.length < 8 || !text) return json({ ok: false, err: 'fill' });
+    const out = waText(to, text);
+    logMsg({ phone: to, code: q.code || '', dir: 'out', kind: 'reply', text, status: out.status, wamid: out.id });
+    return json({ ok: /^sent/.test(out.status), err: out.window ? 'window' : (/^sent/.test(out.status) ? '' : out.status) });
+  }
+  if (q.a === 'config') {
+    const s = JSON.stringify(q.cfg || {});
+    if (!q.cfg || !Array.isArray(q.cfg.branches) || s.length > 8500) return json({ ok: false, err: 'config' });
+    PropertiesService.getScriptProperties().setProperty('CFG', s);
+    return json({ ok: true });
+  }
+  return json({ ok: false, err: 'action' });
 }
 
-function book(q) {
+function book(q, later) {
   const c = cfg();
   const b = c.branches.find(x => x.id === q.branch);
   if (!b) return { ok: false, err: 'branch' };
@@ -218,8 +229,8 @@ function book(q) {
   const row = HEAD.map(h => cell[h] == null ? '' : cell[h]);
   const sh = sheet(); const at = sh.getLastRow() + 1;
   sh.getRange(at, 1, 1, HEAD.length).setNumberFormat('@').setValues([row]);
-  notify({ _row: at, code, branch: b.id, date: q.date, time: q.time, seat, guests, name, phone, lang }, 'confirmed');
-  notifyStaff({ code, date: q.date, time: q.time, seat, guests, name, phone });
+  later.push(() => notify({ _row: at, code, branch: b.id, date: q.date, time: q.time, seat, guests, name, phone, lang }, 'confirmed'));
+  later.push(() => notifyStaff({ code, date: q.date, time: q.time, seat, guests, name, phone }));
   return { ok: true, booking: { code, token, branch: b.id, date: q.date, time: q.time, seat, guests, status: 'confirmed' } };
 }
 
@@ -440,7 +451,7 @@ function logMsg(m) {
   try {
     const row = MHEAD.map(h => h === 'time' ? (m.time || new Date().toISOString()) : String(m[h] == null ? '' : m[h]));
     row[MHEAD.indexOf('text')] = clean(row[MHEAD.indexOf('text')], 2000).replace(/^'/, '\u200B');
-    const sh = msheet(); sh.getRange(sh.getLastRow() + 1, 1, 1, MHEAD.length).setNumberFormat('@').setValues([row]);
+    msheet().appendRow(row); // atomic, so parallel webhooks cannot overwrite each other
   } catch (e) {}
 }
 // Free-form text reply. WhatsApp only allows it within 24 hours of the customer's last message.
@@ -473,7 +484,9 @@ function waInbound(body) {
     });
     (v.statuses || []).forEach(st => {
       const rank = { sent: 1, delivered: 2, read: 3, failed: 4 };
-      const cell = msheet().getRange('H:H').createTextFinder(st.id).matchEntireCell(true).findNext();
+      // The report can arrive before our own row is written: look again for a few seconds.
+      const find = () => msheet().getRange('H:H').createTextFinder(st.id).matchEntireCell(true).findNext();
+      let cell = find(); for (let i = 0; !cell && i < 3; i++) { Utilities.sleep(2500); cell = find(); }
       if (!cell) return;
       const sc = msheet().getRange(cell.getRow(), MHEAD.indexOf('status') + 1);
       const cur = sc.getValue();
