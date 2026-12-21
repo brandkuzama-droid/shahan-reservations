@@ -208,9 +208,10 @@ Object.assign(T.ur,{ofC:"بکنگ کر کے آپ واٹس ایپ پر بکنگ �
 T.ar.kinds.shahan_offer=T.ar.tabO;T.en.kinds.shahan_offer=T.en.tabO;T.ur.kinds.shahan_offer=T.ur.tabO;
 for(const l in T){const k=T[l].kinds;if(k){k.shahan_ticket_map=k.shahan_booking_ticket;k.shahan_reminder_map=k.shahan_reminder_15min}}
 const LOC={ar:"ar-SA-u-nu-latn-ca-gregory",en:"en-GB",ur:"ur-PK-u-nu-latn"};
-const DEF={name:{ar:"شاهان",en:"Shahan",ur:"شاہان"},step:30,dur:90,per:6,branches:[
- {id:"b1",name:{ar:"الواحة سكوير",en:"Al Waha Square",ur:"الواحہ اسکوائر"},addr:{ar:"حي الواحة، شارع عثمان بن عفان",en:"Al Waha District, Othman Bin Affan St",ur:"حی الواحہ، شارع عثمان بن عفان"},open:"13:00",close:"00:00",cap:{indoor:20,outdoor:10},
-  hours:[0,1,2,3,4,5,6].map(d=>({open:"13:00",close:d>=4?"01:00":"00:00"}))}]};
+const LEAD=15; // soonest booking from now, in minutes (LEAD_MIN in Code.gs)
+const DEF={name:{ar:"شاهان",en:"Shahan",ur:"شاہان"},step:15,dur:90,per:6,branches:[
+ {id:"b1",name:{ar:"الواحة سكوير",en:"Al Waha Square",ur:"الواحہ اسکوائر"},addr:{ar:"حي الواحة، شارع عثمان بن عفان",en:"Al Waha District, Othman Bin Affan St",ur:"حی الواحہ، شارع عثمان بن عفان"},open:"12:00",close:"00:30",cap:{indoor:20,outdoor:10},
+  hours:[0,1,2,3,4,5,6].map(d=>({open:"12:00",close:d>=4?"01:00":"00:30"}))}]};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s), app=$("#app");
 let lang="ar";try{lang=localStorage.getItem("rsv-lang")||"ar"}catch(e){}
@@ -310,7 +311,7 @@ function renderBook(){
  const days=[...Array(21)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)});
  const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
  const sk=S.branch+"_"+S.date,loaded=sk in slots;if(br)loadAvail(S.branch,S.date);
- const ts=br?times(br,S.date).map(tm=>{let m=toM(tm);if(m<toM(hrs(br,S.date).open))m+=1440;const past=S.date===todayS()&&m<nowM+30;const free=capOf(br,S.seat)-used(br,S.date,tm,S.seat);return{tm,dis:past||free<need(S.guests)}}):[];
+ const ts=br?times(br,S.date).map(tm=>{let m=toM(tm);if(m<toM(hrs(br,S.date).open))m+=1440;const past=S.date===todayS()&&m<nowM+LEAD;const free=capOf(br,S.seat)-used(br,S.date,tm,S.seat);return{tm,dis:past||free<need(S.guests)}}):[];
  if(S.time&&!ts.find(x=>x.tm===S.time&&!x.dis))S.time=null;
  const up=mine.filter(b=>b.status!=="cancelled"&&b.date>=todayS()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
  const opt=(o,cur)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${v}</option>`).join("");

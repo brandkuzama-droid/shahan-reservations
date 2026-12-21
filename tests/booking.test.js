@@ -87,4 +87,17 @@ delete props.WA_TOKEN;const cx=bk('0577777777');post({a:'cancel',code:cx.code,to
 bad2('cancelled skipped, picture uploaded once',offers.length===3&&offers[2].to==='966588888888'&&ups===1);
 ob({...O1,on:false,img:undefined});delete props.WA_TOKEN;bk('0599999999');props.WA_TOKEN='t';f.sendOffers();bad2('off',offers.length===3);
 bad2('banner untouched',cg()!==undefined&&f.doGet({parameter:{a:'offer',pin:'1'}}).banner.title.ar==='أمسية');delete props.WA_TOKEN;delete props.WA_OFFER;console.log('offers ok');
+// Hours and the 15 minute lead. A last-minute booking gets no separate reminder.
+{const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),bad3=(n,ok)=>{if(!ok){console.log('FAIL hours: '+n);process.exit(1)}};
+const at=(date,time,phone='0512121212')=>post({a:'book',branch:'b1',date,time,seat:'indoor',guests:1,name:'H',phone,lang:'ar'});
+const next=w=>{for(let i=1;i<9;i++){const x=D(i);if(new Date(x+'T12:00Z').getUTCDay()===w)return x}},sun=next(0),thu=next(4);
+bad3('opens at 12',at(sun,'12:00').ok&&at(sun,'11:45').err==='time');bad3('quarter hours',at(sun,'12:15').ok);
+bad3('last slots',at(sun,'23:30').ok&&at(sun,'23:45').err==='time'&&at(thu,'00:00').ok&&at(thu,'00:15').err==='time');
+const keepC=props.CFG,c=JSON.parse(keepC);c.branches[0].hours=c.branches[0].hours.map(()=>({open:'00:00',close:'00:00'}));props.CFG=JSON.stringify(c);
+const now=(()=>{const x=fmt(new Date(),'','HH:mm').split(':');return x[0]*60+ +x[1]})(),soonest=Math.ceil((now+15)/15)*15;
+if(soonest<=1380&&soonest>=30){const r1=at(D(0),hm(soonest));bad3('15 minutes ahead',r1.ok);bad3('sooner refused',at(D(0),hm(soonest-15)).err==='past');
+ const n=dd().getLastRow(),iR=f.HEAD.indexOf('reminded'),iT=f.HEAD.indexOf('time');const near=Math.min(now+10,1430);dd().getRange(n,iT+1).setValue(hm(near));f.sendReminders();
+ bad3('no reminder when booked late',dd().getRange(n,1,1,1).getDisplayValues()[0][iR]==='skip');
+ dd().getRange(n,iR+1).setValue('');dd().getRange(n,iC+1).setValue(D(-1)+' 10:00');f.sendReminders();bad3('normal reminder',dd().getRange(n,1,1,1).getDisplayValues()[0][iR]==='yes')}else console.log('(lead time not tested at this hour)');
+props.CFG=keepC;console.log('hours ok')}
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));

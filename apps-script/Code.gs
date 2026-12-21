@@ -20,20 +20,21 @@ const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confir
 // WhatsApp conversation log for the dashboard chat tab (one row per message, in or out).
 const MSHEET = 'Messages';
 const MHEAD = ['time', 'phone', 'code', 'dir', 'kind', 'text', 'status', 'wamid', 'name'];
+const LEAD_MIN = 15;     // the soonest a guest can book from now (also LEAD in index.html)
 const REMIND_MIN = 15;   // reminder this many minutes before the booking
 const NOSHOW_MIN = 5;    // after "table ready", cancel if the guest has not arrived (status not seated) within this many minutes
 
 const DEFAULT_CFG = {
   name: { ar: 'شاهان', en: 'Shahan', ur: 'شاہان' },
-  step: 30,
+  step: 15,
   dur: 90,
   branches: [{
     id: 'b1',
     name: { ar: 'الواحة سكوير', en: 'Al Waha Square', ur: 'الواحہ اسکوائر' },
     addr: { ar: 'حي الواحة، شارع عثمان بن عفان', en: 'Al Waha District, Othman Bin Affan St', ur: 'حی الواحہ، شارع عثمان بن عفان' },
-    open: '13:00', close: '00:00',
+    open: '12:00', close: '00:30',
     cap: { indoor: 20, outdoor: 10 },
-    hours: [0, 1, 2, 3, 4, 5, 6].map(d => ({ open: '13:00', close: d >= 4 ? '01:00' : '00:00' }))
+    hours: [0, 1, 2, 3, 4, 5, 6].map(d => ({ open: '12:00', close: d >= 4 ? '01:00' : '00:30' }))
   }]
 };
 
@@ -259,7 +260,7 @@ function book(q, later) {
   const max = Utilities.formatDate(new Date(Date.now() + 60 * 864e5), TZ, 'yyyy-MM-dd');
   if (q.date < t0 || q.date > max) return { ok: false, err: 'date' };
   if (times(c, b, q.date).indexOf(q.time) < 0) return { ok: false, err: 'time' };
-  if (q.date === t0 && mAbs(b, q.date, q.time) < nowM() + 30) return { ok: false, err: 'past' };
+  if (q.date === t0 && mAbs(b, q.date, q.time) < nowM() + LEAD_MIN) return { ok: false, err: 'past' };
   const seat = q.seat === 'outdoor' ? 'outdoor' : 'indoor';
   if (capOf(b, seat) <= 0) return { ok: false, err: 'seat' };
   const guests = Math.max(1, Math.min(30, Math.floor(+q.guests || 1)));
@@ -411,7 +412,11 @@ function sendReminders() {
       const b = c.branches.find(x => x.id === r.branch); if (!b) return;
       const left = (startOf(b, r).getTime() - now) / 60000;
       if (left > REMIND_MIN || left < 0) return;
-      sheet().getRange(r._row, col).setValue('yes');
+      // Booked at the last minute: the ticket has just arrived, so a reminder would only repeat it.
+      const made = r.created ? Utilities.parseDate(r.created, TZ, 'yyyy-MM-dd HH:mm').getTime() : 0;
+      const late = made && startOf(b, r).getTime() - made < (REMIND_MIN + 10) * 60000;
+      sheet().getRange(r._row, col).setValue(late ? 'skip' : 'yes');
+      if (late) return;
       notify(r, 'reminder');
     });
   } finally { lock.releaseLock(); }
