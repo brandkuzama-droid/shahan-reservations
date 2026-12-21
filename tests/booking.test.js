@@ -25,10 +25,12 @@ const own=wb('9'),other=wb('8');delete props.BUSY;console.log('webhook while bus
 if(own.n!==1||other.n!==0){console.log('FAIL webhook');process.exit(1)}
 // Staff alerts: up to 5 numbers, one request each, sent together.
 const ph=n=>Array.from({length:n},(_,i)=>'055000000'+i).join('، ');let batch=[];props.WA_TOKEN='t';
-globalThis.UrlFetchApp={fetchAll:a=>{batch=a;return a.map(()=>({getResponseCode:()=>200}))}};
+globalThis.UrlFetchApp={fetchAll:a=>{batch=a;return a.map((_,i)=>({getResponseCode:()=>200,getContentText:()=>JSON.stringify({messages:[{id:'st'+i}]})}))}};
 const six=post({a:'staff',pin:'1',phones:ph(6)}),five=post({a:'staff',pin:'1',phones:ph(5)});
 f.notifyStaff({code:'S1',date:day,time:'20:00',seat:'indoor',guests:2,name:'A',phone:'0500000000'});
 console.log('staff 6:',six.ok,'5:',five.ok,'sent:',batch.length);
 if(six.ok||!five.ok||batch.length!==5||JSON.parse(batch[4].payload).to!=='966550000004'){console.log('FAIL staff');process.exit(1)}
-delete props.STAFF_PHONES;
+const ch=f.doGet({parameter:{a:'chats',pin:'1'}}).chats.map(c=>c.phone);
+if(ch.some(p=>p.startsWith('96655000000'))){console.log('FAIL staff in chat',ch);process.exit(1)}
+console.log('staff kept out of chat');delete props.STAFF_PHONES;
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));

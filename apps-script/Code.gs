@@ -324,7 +324,11 @@ function notifyStaff(r) {
       url: 'https://graph.facebook.com/v21.0/' + id + '/messages', method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       headers: { Authorization: 'Bearer ' + token },
       payload: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'template', template: { name: TPL.staff, language: { code: 'ar' }, components: [{ type: 'body', parameters: P.map(t => ({ type: 'text', text: String(t) })) }] } })
-    }))).forEach(r => { if (r.getResponseCode() >= 300) console.error('staff alert: ' + r.getContentText().slice(0, 300)); });
+    }))).forEach((res, i) => {
+      // Logged so delivery shows in the Messages sheet; chats() leaves these rows out.
+      const ok = res.getResponseCode() < 300; let d = {}; try { d = JSON.parse(res.getContentText()); } catch (e) {}
+      logMsg({ phone: list[i], code: r.code, dir: 'out', kind: TPL.staff, text: 'إشعار موظف', status: ok ? 'sent' : 'error: ' + res.getContentText().slice(0, 300), wamid: ok && d.messages ? d.messages[0].id : '' });
+    });
   } catch (err) { console.error('staff alert: ' + err); }
 }
 // Booking start as a real time: times after midnight belong to the night of the booking date.
@@ -494,7 +498,7 @@ function waInbound(body) {
       const rank = { sent: 1, delivered: 2, read: 3, failed: 4 };
       // The report can arrive before our own row is written: look again for a few seconds.
       const find = () => msheet().getRange('H:H').createTextFinder(st.id).matchEntireCell(true).findNext();
-      let cell = find(); for (let i = 0; !cell && i < 3; i++) { Utilities.sleep(2500); cell = find(); }
+      let cell = find(); for (let i = 0; !cell && i < 2; i++) { Utilities.sleep(2000); cell = find(); }
       if (!cell) return;
       const sc = msheet().getRange(cell.getRow(), MHEAD.indexOf('status') + 1);
       const cur = sc.getValue();
@@ -523,7 +527,7 @@ function chats() {
   const sh = msheet();
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, MHEAD.length).getDisplayValues().forEach(v => {
     const m = {}; MHEAD.forEach((h, i) => m[h] = v[i]);
-    if (m.time < since || !m.phone) return;
+    if (m.time < since || !m.phone || m.kind === TPL.staff) return;
     const c = conv(m.phone); if (!c.name && m.name) c.name = m.name;
     c.msgs.push({ time: m.time, dir: m.dir, kind: m.kind, text: m.text, status: m.status, code: m.code });
     if (m.time > c.last) c.last = m.time;
