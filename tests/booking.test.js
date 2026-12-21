@@ -5,7 +5,7 @@ const mk=()=>{const d=[];const sh={appendRow:r=>{d.push(r.slice())},getLastRow:(
 const sheets={};const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>sheets[n]=mk()};
 const props={PIN:'1'};const fmt=(d,tz,f)=>{const x=new Date(d.getTime()+3*36e5).toISOString();return f==='yyyy-MM-dd'?x.slice(0,10):f==='HH:mm'?x.slice(11,16):x.slice(0,16).replace('T',' ')};
 const env={SpreadsheetApp:{flush(){},openById:()=>ss,getActive:()=>ss},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}),MimeType:{}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){if(props.BUSY)throw new Error('lock busy')},releaseLock(){}})},Utilities:{parseDate:s=>new Date(s.replace(' ','T')+':00+03:00'),getUuid:()=>crypto.randomUUID(),formatDate:fmt},Logger:{log(){}}};
-const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD}')(...Object.values(env));f.setup();
+const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD,notifyStaff}')(...Object.values(env));f.setup();
 const post=b=>f.doPost({postData:{contents:JSON.stringify(b)}});const day=fmt(new Date(Date.now()+864e5),'','yyyy-MM-dd');
 const r=post({a:'book',branch:'b1',date:day,time:'20:00',seat:'outdoor',guests:3,name:'Test',phone:'0500000000',notes:'n',lang:'ar'});
 console.log('book',r.ok,r.err||'');if(!r.ok)process.exit(1);
@@ -23,4 +23,12 @@ props.WH_KEY='k';props.WA_PHONE_ID='9';props.BUSY=1;
 const wb=id=>post({a:'wa_in',key:'k',body:{entry:[{changes:[{value:{metadata:{phone_number_id:id},messages:[{from:'966511111111',id:'w1',type:'text',timestamp:'1790000000',text:{body:'hi'}}]}}]}]}});
 const own=wb('9'),other=wb('8');delete props.BUSY;console.log('webhook while busy:',own.n,'other number:',other.n);
 if(own.n!==1||other.n!==0){console.log('FAIL webhook');process.exit(1)}
+// Staff alerts: up to 5 numbers, one request each, sent together.
+const ph=n=>Array.from({length:n},(_,i)=>'055000000'+i).join('، ');let batch=[];props.WA_TOKEN='t';
+globalThis.UrlFetchApp={fetchAll:a=>{batch=a;return a.map(()=>({getResponseCode:()=>200}))}};
+const six=post({a:'staff',pin:'1',phones:ph(6)}),five=post({a:'staff',pin:'1',phones:ph(5)});
+f.notifyStaff({code:'S1',date:day,time:'20:00',seat:'indoor',guests:2,name:'A',phone:'0500000000'});
+console.log('staff 6:',six.ok,'5:',five.ok,'sent:',batch.length);
+if(six.ok||!five.ok||batch.length!==5||JSON.parse(batch[4].payload).to!=='966550000004'){console.log('FAIL staff');process.exit(1)}
+delete props.STAFF_PHONES;
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));

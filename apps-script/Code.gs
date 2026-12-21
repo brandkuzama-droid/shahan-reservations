@@ -175,9 +175,9 @@ function write(q, later) {
     return json({ ok: true });
   }
   if (q.a === 'staff') {
-    // Numbers that get a WhatsApp message for every new booking (up to 3). Kept out of the public config.
+    // Numbers that get a WhatsApp message for every new booking (up to STAFF_MAX). Kept out of the public config.
     const list = String(q.phones || '').split(/[,،;\n]+/).map(waPhone).filter(Boolean);
-    if (list.length > 3 || list.some(p => !/^\d{11,15}$/.test(p))) return json({ ok: false, err: 'phone' });
+    if (list.length > STAFF_MAX || list.some(p => !/^\d{11,15}$/.test(p))) return json({ ok: false, err: 'phone' });
     PropertiesService.getScriptProperties().setProperty('STAFF_PHONES', list.join(','));
     return json({ ok: true, staff: list.join(', ') });
   }
@@ -310,13 +310,21 @@ function notify(r, kind) {
     return out;
   } catch (err) { return 'error: ' + err; }
 }
+const STAFF_MAX = 5;
 const staffPhones = () => String(PropertiesService.getScriptProperties().getProperty('STAFF_PHONES') || '').split(',').filter(Boolean);
 // New-booking alert to the staff numbers. Never throws, so it cannot break a booking; failures show in the execution log.
 function notifyStaff(r) {
   try {
     const one = s => String(s).replace(/^'/, '').replace(/\s+/g, ' ').trim();
     const P = [r.code, one(r.name), '+' + waPhone(r.phone), fmtDate(r.date, 'ar') + ' ' + fmtTime(r.time, 'ar'), String(r.guests), r.seat === 'outdoor' ? 'خارجية' : 'داخلية'];
-    staffPhones().forEach(to => { const out = waSend(to, TPL.staff, 'ar', P); if (!/^(sent|off)/.test(out)) console.error('staff alert: ' + out); });
+    const p = PropertiesService.getScriptProperties(), id = p.getProperty('WA_PHONE_ID'), token = p.getProperty('WA_TOKEN');
+    const list = staffPhones(); if (!id || !token || !list.length) return;
+    // All at once, so more numbers do not make the guest wait longer.
+    UrlFetchApp.fetchAll(list.map(to => ({
+      url: 'https://graph.facebook.com/v21.0/' + id + '/messages', method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + token },
+      payload: JSON.stringify({ messaging_product: 'whatsapp', to, type: 'template', template: { name: TPL.staff, language: { code: 'ar' }, components: [{ type: 'body', parameters: P.map(t => ({ type: 'text', text: String(t) })) }] } })
+    }))).forEach(r => { if (r.getResponseCode() >= 300) console.error('staff alert: ' + r.getContentText().slice(0, 300)); });
   } catch (err) { console.error('staff alert: ' + err); }
 }
 // Booking start as a real time: times after midnight belong to the night of the booking date.
