@@ -504,8 +504,8 @@ function stopWhatsApp() {
 }
 
 /* ---------- WhatsApp sender number ---------- */
-// Messaging account ID as shown in the Shahan Bookings app (WhatsApp > API Setup). Meta gives each app its own ID for the same account.
-const WABA_ID = '1490831692375472';
+// Messaging account "مطعم كرزة" (holds Shahan's number and the templates). The system user needs it assigned under Messaging accounts > Linked accounts.
+const WABA_ID = '861362143321841';
 function waApi(method, path, body) {
   const t = PropertiesService.getScriptProperties().getProperty('WA_TOKEN');
   const o = { method, muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + t } };
