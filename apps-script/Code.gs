@@ -531,7 +531,14 @@ function checkNumbers() {
 // Turns on the one verified number that is not connected yet, and makes it Shahan's sender.
 // Registering sets the number's two-step PIN: taken from the WA_PIN script property, or made here and saved there (never logged).
 function connectNumber() {
-  const n = checkNumbers().filter(x => x.status !== 'CONNECTED' && x.code_verification_status === 'VERIFIED');
+  const all = checkNumbers();
+  // Already registered with Meta: only point the system at it.
+  const on = all.filter(x => x.status === 'CONNECTED' && x.verified_name === 'شاهان');
+  if (on.length === 1) {
+    PropertiesService.getScriptProperties().setProperty('WA_PHONE_ID', on[0].id);
+    Logger.log('Already connected ' + on[0].display_phone_number + '; WA_PHONE_ID = ' + on[0].id); return;
+  }
+  const n = all.filter(x => x.status !== 'CONNECTED' && x.code_verification_status === 'VERIFIED');
   if (n.length !== 1) { Logger.log('Nothing done: expected one verified, unconnected number, found ' + n.length); return; }
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('WA_PIN')) p.setProperty('WA_PIN', String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 900000));
