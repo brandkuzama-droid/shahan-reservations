@@ -206,7 +206,9 @@ function book(q) {
   const token = Utilities.getUuid();
   const created = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
   const lang = ['ar', 'en', 'ur'].indexOf(q.lang) >= 0 ? q.lang : 'ar';
-  const row = [code, token, created, b.id, q.date, q.time, seat, String(guests), name, phone, clean(q.notes, 400), 'confirmed', lang, '', ''];
+  // Built from HEAD, so the row always has as many cells as the sheet has columns.
+  const cell = { code, token, created, branch: b.id, date: q.date, time: q.time, seat, guests: String(guests), name, phone, notes: clean(q.notes, 400), status: 'confirmed', lang };
+  const row = HEAD.map(h => cell[h] == null ? '' : cell[h]);
   const sh = sheet(); const at = sh.getLastRow() + 1;
   sh.getRange(at, 1, 1, HEAD.length).setNumberFormat('@').setValues([row]);
   notify({ _row: at, code, branch: b.id, date: q.date, time: q.time, seat, guests, name, phone, lang }, 'confirmed');
