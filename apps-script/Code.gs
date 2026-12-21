@@ -549,3 +549,11 @@ function connectNumber() {
   p.setProperty('WA_PHONE_ID', n[0].id);
   Logger.log('Connected ' + n[0].display_phone_number + '; WA_PHONE_ID = ' + n[0].id);
 }
+// Read-only: why messages may not be delivered (Meta's own health report for the sender number, and the state of each template).
+function checkHealth() {
+  const id = PropertiesService.getScriptProperties().getProperty('WA_PHONE_ID');
+  const h = waApi('get', id + '?fields=display_phone_number,status,name_status,quality_rating,messaging_limit_tier,health_status');
+  Logger.log(JSON.stringify(h, null, 1));
+  const t = waApi('get', WABA_ID + '/message_templates?fields=name,status,language,rejected_reason&limit=100');
+  Logger.log(t.error ? JSON.stringify(t.error) : t.data.filter(x => /^shahan/.test(x.name)).map(x => x.name + ' ' + x.language + ' ' + x.status).join('\n'));
+}
