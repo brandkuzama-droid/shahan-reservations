@@ -100,7 +100,14 @@ function readyDelivered() {
 function doGet(e) {
   try {
     const q = e.parameter || {};
-    if (q.a === 'config') return json({ ok: true, cfg: cfg() });
+    if (q.a === 'config') { const b = bannerMeta(); return json({ ok: true, cfg: cfg(), banner: bannerLive(b) ? b : null }); }
+    if (q.a === 'banner') {
+      // Guests get the picture only while the banner is showing; staff get it any time, to edit it.
+      if (q.pin && !pinOk(q.pin)) return json({ ok: false, err: 'pin' });
+      const b = bannerMeta();
+      if (!q.pin && !bannerLive(b)) return json({ ok: true, banner: null, img: '' });
+      return json({ ok: true, banner: b, img: bannerImg(b) });
+    }
     if (q.a === 'avail') {
       // tables in use per seat@time for one branch and date: counts only, no names or numbers
       const tb = {};
@@ -188,6 +195,7 @@ function write(q, later) {
     logMsg({ phone: to, code: q.code || '', dir: 'out', kind: 'reply', text, status: out.status, wamid: out.id });
     return json({ ok: /^sent/.test(out.status), err: out.window ? 'window' : (/^sent/.test(out.status) ? '' : out.status) });
   }
+  if (q.a === 'banner') return json(saveBanner(q.banner || {}));
   if (q.a === 'config') {
     const s = JSON.stringify(q.cfg || {});
     if (!q.cfg || !Array.isArray(q.cfg.branches) || s.length > 8500) return json({ ok: false, err: 'config' });
@@ -195,6 +203,43 @@ function write(q, later) {
     return json({ ok: true });
   }
   return json({ ok: false, err: 'action' });
+}
+
+/* ---------- promo banner on the booking page ---------- */
+// Texts, dates and link live in the BANNER property; the picture (a data URL) is split over the cells of its own sheet.
+const BSHEET = 'Banner', BIMG_MAX = 400000, BCELL = 45000;
+function bannerMeta() { const s = PropertiesService.getScriptProperties().getProperty('BANNER'); return s ? JSON.parse(s) : null; }
+function bannerLive(b) { const d = today(); return !!b && !!b.on && (!b.from || b.from <= d) && (!b.until || d <= b.until); }
+function bannerImg(b) {
+  if (!b || !b.v) return '';
+  const sh = book_().getSheetByName(BSHEET); if (!sh || sh.getLastRow() < 2) return '';
+  const c = sh.getRange(1, 1, sh.getLastRow(), 1).getDisplayValues().map(r => r[0]);
+  return c[0] === b.v ? c.slice(1).map(x => x.slice(1)).join('') : '';
+}
+// img: left out = keep the current picture, '' = remove it, a data URL = replace it.
+function saveBanner(n) {
+  const old = bannerMeta() || {}, L = ['ar', 'en', 'ur'];
+  const txt = (o, max) => L.reduce((a, l) => { a[l] = String((o || {})[l] || '').trim().slice(0, max); return a; }, {});
+  const day = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '';
+  const b = { on: !!n.on, title: txt(n.title, 80), text: txt(n.text, 200), link: String(n.link || '').trim(), from: day(n.from), until: day(n.until), v: old.v || '', w: old.w || 0, h: old.h || 0 };
+  if (b.link && (b.link.length > 500 || !/^https?:\/\/[^\s"'<>]+$/i.test(b.link))) return { ok: false, err: 'link' };
+  if (b.from && b.until && b.until < b.from) return { ok: false, err: 'dates' };
+  const img = n.img;
+  if (img) {
+    if (typeof img !== 'string' || img.length > BIMG_MAX || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(img)) return { ok: false, err: 'img' };
+    b.w = Math.min(5000, Math.floor(+n.w || 0)); b.h = Math.min(5000, Math.floor(+n.h || 0));
+    if (b.w < 1 || b.h < 1) return { ok: false, err: 'img' };
+    b.v = Utilities.getUuid().slice(0, 8) + 'v';
+  } else if (img === '') { b.v = ''; b.w = b.h = 0; }
+  if (b.on && !b.v && !b.title.ar && !b.text.ar) return { ok: false, err: 'empty' };
+  if (img) {
+    const ss = book_(), sh = ss.getSheetByName(BSHEET) || ss.insertSheet(BSHEET), cells = [[b.v]];
+    for (let i = 0; i < img.length; i += BCELL) cells.push(['.' + img.slice(i, i + BCELL)]); // the dot keeps a cell from being read as a formula
+    sh.clearContents();
+    sh.getRange(1, 1, cells.length, 1).setNumberFormat('@').setValues(cells);
+  }
+  PropertiesService.getScriptProperties().setProperty('BANNER', JSON.stringify(b));
+  return { ok: true, banner: b };
 }
 
 function book(q, later) {

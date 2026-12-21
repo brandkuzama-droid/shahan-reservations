@@ -160,6 +160,14 @@ td select{min-height:40px;border:1.5px solid var(--line);border-radius:10px;back
 .rbox textarea{flex:1;min-height:48px;max-height:140px;resize:vertical;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink)}
 .cback{display:none}
 @media(max-width:760px){.chat{grid-template-columns:minmax(0,1fr)}.chat.open .clist{display:none}.chat:not(.open) .cth{display:none}.cback{display:inline-flex}.bub{max-width:90%}}
+.bn{display:block;overflow:hidden;border-radius:18px;margin:0 0 clamp(24px,3vw,36px);background:var(--navy);color:var(--cream);text-decoration:none;border:1.5px solid var(--line)}
+a.bn:hover{border-color:var(--gold)}
+.bn-i{width:100%;max-height:min(360px,50vh)}.bn-i img{display:block;width:100%;height:100%;object-fit:contain}
+.bn-t{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:16px 20px;border-inline-start:4px solid var(--gold)}
+.bn-t>div{flex:1 1 220px}.bn-t b{display:block;font-size:20px;line-height:1.35}html[lang=ur] .bn-t b{line-height:2}.bn-t span{white-space:pre-line;overflow-wrap:anywhere;color:#C9DADF}
+.bn-t .bn-go{background:var(--gold);color:#1b1206;font-weight:700;border-radius:10px;padding:8px 18px}
+.sw{display:flex;gap:12px;align-items:center;font-weight:700;color:var(--ink);font-size:17px;min-height:48px;cursor:pointer}.sw input{width:24px;height:24px;accent-color:var(--tq)}
+.bnf label.f{align-content:start}.bnf details{grid-column:1/-1}.bnf summary{cursor:pointer;color:var(--tq);font-weight:700;padding:10px 0}.bnf .hint{color:var(--mute);font-size:14px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -187,6 +195,10 @@ ur:{stfL:"بکنگ اطلاع کا نمبر",stfH:"ہر نئی بکنگ پر و�
 seat:{indoor:"اندرونی نشست",outdoor:"بیرونی نشست"},
 st:{pending:"زیرِ التوا",confirmed:"تصدیق شدہ",ready:"میز تیار ہے",seated:"حاضر",done:"مکمل",noshow:"نہیں آئے",cancelled:"منسوخ"},
 today:"آج",kToday:"آج کی بکنگز",kGuests:"آج کے مہمان",kPending:"زیرِ التوا",kRate:"منسوخی کی شرح",load:"وقت کے لحاظ سے مصروف میزیں",all:"سب",search:"نام، موبائل یا نمبر سے تلاش",code:"نمبر",status:"حالت",settings:"ترتیبات",rest:"ریسٹورنٹ کا نام",open:"کھلتا ہے",close:"بند ہوتا ہے",cap:"میزوں کی تعداد",dur:"نشست کا وقت (منٹ)",per:"فی میز افراد",add:"برانچ شامل کریں",save:"ترتیبات محفوظ کریں",saved:"محفوظ ہو گیا",del:"حذف",nameAr:"عربی نام",nameEn:"انگریزی نام",nameUr:"اردو نام",addr:"پتہ",offline:"پیش نظارہ: اس منظر میں ڈیٹا محفوظ نہیں ہوتا۔",loading:"لوڈ ہو رہا ہے…",noAccess:"ڈیش بورڈ صرف مالک اور ایڈیٹرز کے لیے ہے۔",of:"میں سے",ppl:"مہمان",left:"باقی",slot:"منٹ فی وقت"}};
+Object.assign(T.ar,{tabN:"البنر",bnH:"البنر الإعلاني",bnSub:"يظهر أعلى صفحة الحجز لكل العملاء.",bnOn:"إظهار البنر للعملاء",bnImg:"الصورة",bnPick:"اختيار صورة",bnChange:"تغيير الصورة",bnRm:"حذف الصورة",bnHint:"الأفضل عرضية 1200×400. تتصغّر تلقائيًا.",bnT:"العنوان (اختياري)",bnX:"النص (اختياري)",bnTr:"ترجمة إنجليزي وأردو (اختياري)",bnLink:"رابط عند الضغط (اختياري)",bnFrom:"يبدأ يوم (اختياري)",bnUntil:"آخر يوم (اختياري)",bnPrev:"المعاينة",bnNone:"أضف صورة أو عنوان وتظهر المعاينة هنا.",bnSave:"حفظ البنر",bnGo:"التفاصيل",bnDirty:"فيه تعديلات ما انحفظت.",bnS:{live:"ظاهر للعملاء الآن",off:"مخفي",soon:"مجدول، يبدأ",over:"انتهت مدته"},bnE:{img:"ما قدرنا نقرأ الصورة. جرّب صورة JPG أو PNG.",link:"الرابط غير صحيح، مثل https://bookshahan.com",dates:"آخر يوم لازم يكون بعد يوم البداية.",empty:"أضف صورة أو عنوان بالعربي قبل إظهار البنر."}});
+Object.assign(T.en,{tabN:"Banner",bnH:"Promo banner",bnSub:"Shown at the top of the booking page to every guest.",bnOn:"Show the banner to guests",bnImg:"Picture",bnPick:"Choose picture",bnChange:"Change picture",bnRm:"Remove picture",bnHint:"Best as a wide 1200×400 picture. It is resized automatically.",bnT:"Title (optional)",bnX:"Text (optional)",bnTr:"English and Urdu translation (optional)",bnLink:"Link when tapped (optional)",bnFrom:"First day (optional)",bnUntil:"Last day (optional)",bnPrev:"Preview",bnNone:"Add a picture or a title to see the preview here.",bnSave:"Save banner",bnGo:"Details",bnDirty:"You have unsaved changes.",bnS:{live:"Showing to guests now",off:"Hidden",soon:"Scheduled, starts",over:"Ended"},bnE:{img:"The picture could not be read. Try a JPG or PNG.",link:"The link is not valid, for example https://bookshahan.com",dates:"The last day must be after the first day.",empty:"Add a picture or an Arabic title before showing the banner."}});
+Object.assign(T.ur,{tabN:"بینر",bnH:"اشتہاری بینر",bnSub:"بکنگ صفحے کے اوپر تمام مہمانوں کو نظر آتا ہے۔",bnOn:"مہمانوں کو بینر دکھائیں",bnImg:"تصویر",bnPick:"تصویر منتخب کریں",bnChange:"تصویر تبدیل کریں",bnRm:"تصویر حذف کریں",bnHint:"چوڑی تصویر 1200×400 بہتر ہے۔ سائز خود کم ہو جاتا ہے۔",bnT:"عنوان (اختیاری)",bnX:"متن (اختیاری)",bnTr:"انگریزی اور اردو ترجمہ (اختیاری)",bnLink:"دبانے پر لنک (اختیاری)",bnFrom:"پہلا دن (اختیاری)",bnUntil:"آخری دن (اختیاری)",bnPrev:"پیش نظارہ",bnNone:"پیش نظارہ کے لیے تصویر یا عنوان شامل کریں۔",bnSave:"بینر محفوظ کریں",bnGo:"تفصیلات",bnDirty:"تبدیلیاں محفوظ نہیں ہوئیں۔",bnS:{live:"ابھی مہمانوں کو نظر آ رہا ہے",off:"پوشیدہ",soon:"طے شدہ، آغاز",over:"مدت ختم"},bnE:{img:"تصویر نہیں پڑھی جا سکی۔ JPG یا PNG آزمائیں۔",link:"لنک درست نہیں، مثلاً https://bookshahan.com",dates:"آخری دن پہلے دن کے بعد ہونا چاہیے۔",empty:"بینر دکھانے سے پہلے تصویر یا عربی عنوان شامل کریں۔"}});
+for(const l in T){const k=T[l].kinds;if(k){k.shahan_ticket_map=k.shahan_booking_ticket;k.shahan_reminder_map=k.shahan_reminder_15min}}
 const LOC={ar:"ar-SA-u-nu-latn-ca-gregory",en:"en-GB",ur:"ur-PK-u-nu-latn"};
 const DEF={name:{ar:"شاهان",en:"Shahan",ur:"شاہان"},step:30,dur:90,per:6,branches:[
  {id:"b1",name:{ar:"الواحة سكوير",en:"Al Waha Square",ur:"الواحہ اسکوائر"},addr:{ar:"حي الواحة، شارع عثمان بن عفان",en:"Al Waha District, Othman Bin Affan St",ur:"حی الواحہ، شارع عثمان بن عفان"},open:"13:00",close:"00:00",cap:{indoor:20,outdoor:10},
@@ -201,6 +213,8 @@ let soon=[],waiting=[],alerted=new Set(),actx=null;
 const S={branch:null,date:null,guests:2,time:null,seat:"indoor",name:"",phone:"",notes:"",msg:"",done:null};
 const A={date:null,branch:"all",status:"all",q:"",msg:"",tab:"list",staff:"",staffMsg:""};
 const C={list:[],sel:null,loaded:false,msg:"",draft:"",busy:false,lastIn:"",stick:true};
+let BN=null,bnSrc="";                                   // what guests see
+const E={loaded:false,d:null,saved:null,src:"",img:undefined,dirty:false,busy:false,msg:"",open:false}; // the banner editor
 let seen={};try{seen=JSON.parse(localStorage.getItem("shahan-seen")||"{}")}catch(e){}
 const t=k=>T[lang][k];
 const pad=n=>String(n).padStart(2,"0");
@@ -227,7 +241,54 @@ function shell(){
  const v=view();
  $("#views").innerHTML=`<button data-v="book" aria-pressed="${v==="book"}">${t("book")}</button>`+(admin||offline||v==="admin"?`<button data-v="dashboard" aria-pressed="${v==="admin"}">${t("admin")}</button>`:"");
 }
-function render(){if($("#nm"))keep();shell();view()==="admin"?renderAdmin():renderBook()}
+function render(){if($("#nm"))keep();shell();if(view()!=="admin")return renderBook();
+ // The banner form is redrawn while in use (alerts, refreshes): put the cursor back where it was.
+ const f=A.tab==="banner"&&document.activeElement,id=f&&f.id;let a,z;try{a=f.selectionStart;z=f.selectionEnd}catch(e){}
+ renderAdmin();const n=id&&document.getElementById(id);if(n&&n!==document.activeElement){n.focus({preventScroll:true});try{if(a!=null)n.setSelectionRange(a,z)}catch(e){}}}
+
+/* ---------- promo banner ---------- */
+const okLink=u=>/^https?:\/\/[^\s"'<>]+$/i.test(u||"")?u:"";
+function bannerHtml(b,src){if(!b)return"";const p=o=>String(o?.[lang]||o?.ar||"").trim(),ti=p(b.title),tx=p(b.text),u=okLink(b.link);
+ if(!b.w&&!ti&&!tx)return"";
+ const inner=(b.w?`<div class="bn-i" style="aspect-ratio:${+b.w}/${+b.h}">${src?`<img src="${esc(src)}" alt="${esc(ti||tx||t("bnH"))}">`:""}</div>`:"")+(ti||tx?`<div class="bn-t"><div>${ti?`<b>${esc(ti)}</b>`:""}${tx?`<span>${esc(tx)}</span>`:""}</div>${u?`<span class="bn-go">${t("bnGo")}</span>`:""}</div>`:"");
+ return u?`<a class="bn" href="${esc(u)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="bn">${inner}</div>`}
+// Large pictures are kept as blob links, so redrawing the page stays quick.
+async function blobUrl(data){try{return URL.createObjectURL(await(await fetch(data)).blob())}catch(e){return data}}
+async function setBanner(b){BN=b||null;bnSrc="";if(!BN||!BN.v)return;let c=null;try{c=JSON.parse(localStorage.getItem("shahan-bn")||"null")}catch(e){}
+ if(!c||c.v!==BN.v){try{const r=await get({a:"banner"});if(!r.ok||!r.img||!r.banner)return;c={v:r.banner.v,img:r.img};try{localStorage.setItem("shahan-bn",JSON.stringify(c))}catch(e){}}catch(e){return}}
+ if(BN&&c.v===BN.v){bnSrc=await blobUrl(c.img);if(view()==="book")render()}}
+async function loadBanner(){E.loaded=true;try{const r=await get({a:"banner",pin});if(r.err==="pin")return logout(t("badPin"));if(!r.ok)throw 0;
+  E.saved=r.banner;E.d={on:false,link:"",from:"",until:"",v:"",w:0,h:0,...(r.banner||{}),title:{...(r.banner?.title||{})},text:{...(r.banner?.text||{})}};E.src=r.img?await blobUrl(r.img):"";E.img=undefined;E.dirty=false}
+ catch(e){E.loaded=false;E.d=null;E.msg=t("neterr")}
+ if(view()==="admin"&&A.tab==="banner")render()}
+function bnState(b){const d=todayS();return!b||!b.on?"off":b.from&&d<b.from?"soon":b.until&&d>b.until?"over":"live"}
+function bannerView(){const d=E.d;
+ if(!d){if(!E.loaded&&!E.msg)loadBanner();return`<div class="empty">${E.msg?esc(E.msg)+`<p><button class="btn sm" id="bnretry">↻</button></p>`:t("loading")}</div>`}
+ const st=bnState(E.saved),f=(k,l)=>`<label class="f">${t(k==="title"?"bnT":"bnX")}${l==="ar"?"":" ("+l+")"}<${k==="title"?"input":"textarea"} id="bn-${k}-${l}" data-bn="${k}.${l}" maxlength="${k==="title"?80:200}" dir="${l==="en"?"ltr":"rtl"}"${k==="title"?` value="${esc(d[k][l]||"")}">`:`>${esc(d[k][l]||"")}</textarea>`}</label>`;
+ return`<h2>${t("bnH")} <span class="pill s-${st==="live"?"confirmed":st==="soon"?"pending":"cancelled"}">${t("bnS")[st]}${st==="soon"?" "+fmtD(E.saved.from):""}</span></h2><p class="sub">${t("bnSub")}</p>
+ <div class="fields bnf"><label class="sw full"><input type="checkbox" id="bn-on" data-bn="on"${d.on?" checked":""}>${t("bnOn")}</label>
+ <div class="full"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn ghost" id="bnpick">${t(d.w?"bnChange":"bnPick")}</button>${d.w?`<button class="btn ghost" id="bnrm">${t("bnRm")}</button>`:""}<span class="hint">${t("bnHint")}</span></div></div>
+ ${f("title","ar")}${f("text","ar")}<details id="bntr"${E.open?" open":""}><summary>${t("bnTr")}</summary><div class="fields">${f("title","en")}${f("text","en")}${f("title","ur")}${f("text","ur")}</div></details>
+ <label class="f full">${t("bnLink")}<input id="bn-link" data-bn="link" type="url" dir="ltr" placeholder="https://" value="${esc(d.link)}"></label>
+ <label class="f">${t("bnFrom")}<input id="bn-from" data-bn="from" type="date" value="${esc(d.from)}"></label><label class="f">${t("bnUntil")}<input id="bn-until" data-bn="until" type="date" value="${esc(d.until)}"></label></div>
+ <h2 style="margin-top:28px">${t("bnPrev")}</h2><div id="bnprev">${bnPrev()}</div>
+ <p style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" id="bnsave"${E.busy?" disabled":""}>${E.busy?t("sending"):t("bnSave")}</button><span id="bndirty" class="hint${E.dirty?"":" hide"}">${t("bnDirty")}</span></p>${E.msg?`<div class="msg" role="status">${esc(E.msg)}</div>`:""}`}
+const bnPrev=()=>bannerHtml(E.d,E.src)||`<div class="empty">${t("bnNone")}</div>`;
+function bnTouch(){E.dirty=true;E.msg="";$("#bndirty")?.classList.remove("hide");const p=$("#bnprev");if(p)p.innerHTML=bnPrev()}
+// Lives outside #app, so a redraw while the file window is open cannot lose the choice.
+const bnFile=document.createElement("input");bnFile.type="file";bnFile.accept="image/*";bnFile.className="hide";bnFile.id="bnfile";document.body.append(bnFile);
+bnFile.onchange=async()=>{const file=bnFile.files[0];bnFile.value="";if(!file||!E.d)return;const url=URL.createObjectURL(file);
+ try{const im=new Image();im.src=url;await im.decode();let k=Math.min(1,1400/im.naturalWidth,1400/im.naturalHeight),q=.86,data="",w,h;
+  const cv=document.createElement("canvas");
+  for(let i=0;i<12;i++){w=Math.max(1,Math.round(im.naturalWidth*k));h=Math.max(1,Math.round(im.naturalHeight*k));cv.width=w;cv.height=h;const g=cv.getContext("2d");g.fillStyle="#173540";g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);data=cv.toDataURL("image/jpeg",q);if(data.length<=300000)break;if(q>.6)q-=.09;else k*=.85}
+  if(data.length>300000)throw 0;E.img=data;E.d.w=w;E.d.h=h;E.src=await blobUrl(data);bnTouch()}catch(e){E.msg=t("bnE").img}
+ URL.revokeObjectURL(url);render()};
+async function saveBanner(){if(E.busy||!E.d)return;const d=E.d;let u=d.link.trim();if(u&&!/^[a-z][a-z0-9+.-]*:/i.test(u))u="https://"+u;d.link=u;
+ const bad=u&&!okLink(u)?"link":d.from&&d.until&&d.until<d.from?"dates":d.on&&!d.w&&!d.title.ar?.trim()&&!d.text.ar?.trim()?"empty":"";
+ if(bad){E.msg=t("bnE")[bad];return render()}
+ E.busy=true;E.msg="";render();const b={on:d.on,title:d.title,text:d.text,link:u,from:d.from,until:d.until};if(E.img!==undefined){b.img=E.img;b.w=d.w;b.h=d.h}
+ try{const r=await post({a:"banner",pin,banner:b});if(r.ok){E.saved=r.banner;E.d={...r.banner,title:{...r.banner.title},text:{...r.banner.text}};E.img=undefined;E.dirty=false;E.msg=t("saved");setBanner(bnState(r.banner)==="live"?r.banner:null)}else if(r.err==="pin"){E.busy=false;return logout(t("badPin"))}else E.msg=t("bnE")[r.err]||t("neterr")}catch(e){E.msg=t("neterr")}
+ E.busy=false;render()}
 
 /* ---------- guest booking ---------- */
 function renderBook(){
@@ -242,7 +303,7 @@ function renderBook(){
  const up=mine.filter(b=>b.status!=="cancelled"&&b.date>=todayS()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
  const opt=(o,cur)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===cur?" selected":""}>${v}</option>`).join("");
  app.innerHTML=`<section class="hero"><div><div class="orn">${esc(cfg.name[lang]||cfg.name.en)}</div><h1>${t("title")}</h1><p class="sub">${t("intro")}</p></div></section>
- <div class="wrap">${offline?`<div class="msg">${t("offline")}</div>`:""}
+ <div class="wrap">${offline?`<div class="msg">${t("offline")}</div>`:""}${bannerHtml(BN,bnSrc)}
  <div class="grid"><form id="bf" novalidate>
   <div class="step"><div class="lbl"><i>1</i>${t("branch")}</div><div class="row">${B.map(b=>`<button type="button" class="card" data-br="${esc(b.id)}" aria-pressed="${b.id===S.branch}"><b>${esc(b.name[lang]||b.name.en)}</b>${b.addr&&(b.addr[lang]||b.addr.ar)?`<small style="display:block">${esc(b.addr[lang]||b.addr.ar)}</small>`:""}<small><bdi>${fmtT(hrs(b,S.date).open)}</bdi> – <bdi>${fmtT(hrs(b,S.date).close)}</bdi></small></button>`).join("")}</div></div>
   <div class="step"><div class="lbl"><i>2</i>${t("date")}</div><div class="row" id="days">${days.map((d,i)=>{const x=pd(d);return`<button type="button" class="card day" data-d="${d}" aria-pressed="${d===S.date}"><small>${i?x.toLocaleDateString(LOC[lang],{weekday:"short"}):t("today")}</small><b>${x.getDate()}</b><small>${x.toLocaleDateString(LOC[lang],{month:"short"})}</small></button>`}).join("")}</div></div>
@@ -315,8 +376,8 @@ function renderAdmin(){
  app.innerHTML=`<div class="wrap">${offline?`<div class="msg">${t("offline")}</div>`:""}
  ${soon.length||waiting.length?`<div class="alerts">${soon.map(b=>`<div class="alert"><div class="acode ltr">${esc(b.code)}</div><div><b>${t("alertT")}</b><div>${esc(b.name)} · <span class="ltr">${fmtT(b.time)}</span> · ${b.guests} ${t("ppl")} · ${t("seat")[b.seat]||""}</div><small>${b.left>=0?t("alertIn")+" "+Math.ceil(b.left)+" "+t("min"):t("late")+" "+Math.floor(-b.left)+" "+t("min")}</small></div><button class="btn" data-ready="${esc(b.code)}">${t("alertGo")} ✓</button></div>`).join("")}${waiting.map(b=>`<div class="alert wait"><div class="acode ltr">${esc(b.code)}</div><div><b>${b.ready_sent===false?t("callT"):t("waitT")}</b><div>${esc(b.name)} · <span class="ltr">${fmtT(b.time)}</span> · ${b.guests} ${t("ppl")}${b.ready_sent===false?` · <a class="ltr" href="tel:${esc(String(b.phone).replace(/[^\d+]/g,""))}" style="color:inherit;font-weight:700">${esc(b.phone)}</a>`:""}</div><small>${b.ready_sent===false?t("noCx"):`${t("autoCx")} ${Math.max(0,Math.ceil(b.rem))} ${t("min")}`}</small></div><button class="btn" data-seated="${esc(b.code)}">${t("arrived")} ✓</button></div>`).join("")}</div>`:""}
  <div style="display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap"><h1>${t("admin")}</h1>${offline?"":`<button class="btn ghost sm" id="logout">${t("logout")}</button>`}</div><p class="sub">${fmtD(A.date)}${A.branch!=="all"?" · "+esc(bname(A.branch)):""}</p>
- <nav class="atabs"><button data-at="list" aria-pressed="${A.tab==="list"}">${t("tabB")}</button><button data-at="chat" aria-pressed="${A.tab==="chat"}">${t("tabC")}${unread()?`<span class="badge">${unread()}</span>`:""}</button></nav>
- ${A.tab==="chat"?chatView()+"</div>":`<div class="filters"><input class="in" type="date" id="ad" value="${A.date}"><select class="in" id="ab"><option value="all">${t("all")}</option>${cfg.branches.map(b=>`<option value="${esc(b.id)}"${b.id===A.branch?" selected":""}>${esc(bname(b.id))}</option>`).join("")}</select><select class="in" id="as"><option value="all">${t("all")}</option>${stOpt(A.status)}</select><input class="in" id="aq" type="search" placeholder="${t("search")}" value="${esc(A.q)}"></div>
+ <nav class="atabs"><button data-at="list" aria-pressed="${A.tab==="list"}">${t("tabB")}</button><button data-at="chat" aria-pressed="${A.tab==="chat"}">${t("tabC")}${unread()?`<span class="badge">${unread()}</span>`:""}</button><button data-at="banner" aria-pressed="${A.tab==="banner"}">${t("tabN")}</button></nav>
+ ${A.tab==="chat"?chatView()+"</div>":A.tab==="banner"?bannerView()+"</div>":`<div class="filters"><input class="in" type="date" id="ad" value="${A.date}"><select class="in" id="ab"><option value="all">${t("all")}</option>${cfg.branches.map(b=>`<option value="${esc(b.id)}"${b.id===A.branch?" selected":""}>${esc(bname(b.id))}</option>`).join("")}</select><select class="in" id="as"><option value="all">${t("all")}</option>${stOpt(A.status)}</select><input class="in" id="aq" type="search" placeholder="${t("search")}" value="${esc(A.q)}"></div>
  <div class="kpis"><div class="kpi"><b>${live.length}</b><span>${t("kToday")}</span></div><div class="kpi"><b>${live.reduce((s,b)=>s+b.guests,0)}</b><span>${t("kGuests")}</span></div><div class="kpi"><b>${day.filter(b=>b.status==="pending").length}</b><span>${t("kPending")}</span></div><div class="kpi"><b>${rate}%</b><span>${t("kRate")}</span></div></div>
  <h2>${t("load")}</h2><div class="bars">${load.length?load.map(x=>`<div class="bar"><span>${fmtT(x.tm)}</span><div class="tr"><div class="fl${x.n/capT>.8?" hi":""}" style="width:${Math.min(100,x.n/capT*100)}%"></div></div><span>${x.n} ${t("of")} ${capT}</span></div><div class="split">${t("seat").indoor} ${x.i} · ${t("seat").outdoor} ${x.o}</div>`).join(""):`<div class="empty">${t("none")}</div>`}</div>
  <div class="scroll"><table class="stack"><thead><tr><th>${t("time")}</th><th>${t("code")}</th><th>${t("name")}</th><th>${t("phone")}</th><th>${t("guests")}</th><th>${t("branch")}</th><th>${t("notes")}</th><th>${t("status")}</th></tr></thead><tbody>
@@ -378,7 +439,11 @@ document.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)r
  if(x.id==="savec"){const c=readCfg();cfg=c;A.msg="";post({a:"config",pin,cfg:c}).then(r=>{if(r.ok)A.msg=t("saved");else if(r.err==="pin")logout();else A.msg=t("neterr");render()},()=>{A.msg=t("neterr");render()})}
  if(x.id==="savestf"){x.disabled=true;A.staffMsg="";post({a:"staff",pin,phones:$("#stf").value}).then(r=>{if(r.ok){A.staff=r.staff||"";A.staffDraft=undefined;A.staffMsg=t("saved")}else if(r.err==="pin")return logout(t("badPin"));else A.staffMsg=r.err==="phone"?t("stfE"):t("neterr");render()},()=>{A.staffMsg=t("neterr");render()});return}
  if(x.id==="logout"){logout();return}
- if(x.dataset.at){A.tab=x.dataset.at;C.msg="";if(A.tab==="chat")C.loaded=false;return render()}
+ if(x.dataset.at){A.tab=x.dataset.at;C.msg="";if(A.tab==="chat")C.loaded=false;if(A.tab==="banner"&&!E.dirty){E.loaded=false;E.d=null;E.msg=""}return render()}
+ if(x.id==="bnpick"){bnFile.click();return}
+ if(x.id==="bnrm"){E.img="";E.src="";E.d.v="";E.d.w=E.d.h=0;bnTouch();return render()}
+ if(x.id==="bnsave")return saveBanner();
+ if(x.id==="bnretry"){E.msg="";return render()}
  if(x.dataset.cv!==undefined){C.sel=x.dataset.cv||null;C.msg="";C.draft="";C.stick=true;C.focus=false;return render()}
  if(x.dataset.seated){const c=x.dataset.seated;x.disabled=true;setStatus(c,"seated").then(()=>{waiting=waiting.filter(b=>b.code!==c);loadSoon()});return}
  if(x.dataset.ready){const c=x.dataset.ready;x.disabled=true;setStatus(c,"ready").then(()=>{soon=soon.filter(b=>b.code!==c);loadSoon()});return}
@@ -388,16 +453,18 @@ document.addEventListener("keydown",e=>{if(e.target.id==="rt"&&e.key==="Enter"&&
 document.addEventListener("change",e=>{const x=e.target;
  if(x.dataset.st)return setStatus(x.dataset.st,x.value).catch(er=>{A.msg=String(er.message||er);render()});
  if(x.id==="ad"){A.date=x.value||todayS();A.loaded=null;render()}if(x.id==="ab"){A.branch=x.value;render()}if(x.id==="as"){A.status=x.value;render()}});
-let qt;document.addEventListener("input",e=>{if(e.target.id==="rt")C.draft=e.target.value;if(e.target.id==="stf")A.staffDraft=e.target.value;if(e.target.id==="aq"){clearTimeout(qt);qt=setTimeout(()=>{A.q=e.target.value;render();const i=$("#aq");i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)}});
+document.addEventListener("toggle",e=>{if(e.target.id==="bntr")E.open=e.target.open},true);
+let qt;document.addEventListener("input",e=>{const bk=e.target.dataset.bn;if(bk&&E.d){const[k,l]=bk.split(".");if(l)E.d[k][l]=e.target.value;else E.d[k]=k==="on"?e.target.checked:e.target.value;bnTouch()}if(e.target.id==="rt")C.draft=e.target.value;if(e.target.id==="stf")A.staffDraft=e.target.value;if(e.target.id==="aq"){clearTimeout(qt);qt=setTimeout(()=>{A.q=e.target.value;render();const i=$("#aq");i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)}});
 addEventListener("hashchange",render);
 
 /* ---------- data ---------- */
 /* Without config.js's SHAHAN_API the page runs on this in-memory stand-in for the Apps Script backend (same rules, nothing saved). */
-function MOCK(){const rows=[],msgs=[];let C=DEF,stf="";
+function MOCK(){const rows=[],msgs=[];let C=DEF,stf="",bn=null,bimg="";const bl=()=>bnState(bn)==="live";
  const wp=p=>{let d=String(p).replace(/\D/g,"");if(/^05\d{8}$/.test(d))d="966"+d.slice(1);return d};
  const say=(r,dir,kind,text,status)=>msgs.push({time:new Date().toISOString(),phone:wp(r.phone),code:r.code,dir,kind,text,status:status||(dir==="in"?"received":"sent"),name:r.name});const D=()=>+C.dur||90;
  return{async get(p){
-  if(p.a==="config")return{ok:true,cfg:C};
+  if(p.a==="config")return{ok:true,cfg:C,banner:bl()?bn:null};
+  if(p.a==="banner")return{ok:true,banner:bn,img:bimg};
   if(p.a==="avail"){const tb={};rows.filter(r=>r.branch===p.branch&&r.date===p.date&&r.status!=="cancelled").forEach(r=>{const k=r.seat+"@"+r.time;tb[k]=(tb[k]||0)+1});return{ok:true,tb}}
   if(p.a==="mine"){const w=Object.fromEntries(String(p.codes||"").split(",").map(x=>x.split(":")));return{ok:true,items:rows.filter(r=>w[r.code]===r.token)}}
   if(p.a==="admin")return{ok:true,staff:stf,rows:rows.filter(r=>r.date===p.date).map(r=>({...r,token:undefined}))};
@@ -410,6 +477,7 @@ function MOCK(){const rows=[],msgs=[];let C=DEF,stf="";
   if(q.a==="login")return{ok:true};
   if(q.a==="staff"){const l=q.phones.split(/[,،;]+/).map(wp).filter(Boolean);if(l.length>5||l.some(p=>!/^\d{11,15}$/.test(p)))return{ok:false,err:"phone"};stf=l.join(", ");return{ok:true,staff:stf}}
   if(q.a==="config"){C=q.cfg;return{ok:true}}
+  if(q.a==="banner"){const{img,...b}=q.banner;bn={v:"",w:0,h:0,...(bn||{}),...b};if(img!==undefined){bimg=img;bn.v=img?"m"+Date.now():"";if(!img)bn.w=bn.h=0}return{ok:true,banner:bn}}
   if(q.a==="status"){const r=rows.find(x=>x.code===q.code);if(r){if(q.status==="ready"&&r.status!=="ready"){r.ready_at=new Date().toISOString();say(r,"out","shahan_table_ready_5min",`يا هلا ${r.name}، طاولتك جاهزة في شاهان – الواحة سكوير.\nرقم الحجز: ${r.code}\nنرجو الحضور خلال 5 دقائق، وبعدها يُلغى الحجز تلقائيًا.`)}r.status=q.status;if(q.status==="ready")r.ready_sent=!/0000$/.test(r.phone)}return{ok:!!r,sent:r?.ready_sent}}
   if(q.a==="reply"){const r=rows.find(x=>wp(x.phone)===q.phone)||{phone:q.phone,code:q.code,name:""};say(r,"out","reply",q.text);setTimeout(()=>{const m=msgs.filter(x=>x.dir==="out"&&x.phone===q.phone).pop();if(m)m.status="read"},3000);return{ok:true}}
   if(q.a==="cancel"){const r=rows.find(x=>x.code===q.code&&x.token===q.token);if(r)r.status="cancelled";return{ok:!!r,err:r?"":"notfound"}}
@@ -425,7 +493,7 @@ const mock=MOCK();
 const norm=d=>({name:{...DEF.name,...(d.name||{})},step:d.step||30,dur:d.dur||90,branches:(d.branches||[]).map(b=>({...b,name:{...b.name},addr:{...(b.addr||{})},cap:b.cap&&typeof b.cap==="object"?{...b.cap}:b.cap,hours:b.hours?b.hours.map(h=>({...h})):undefined}))});
 (async()=>{
  mine=store.get();render();
- try{const r=await get({a:"config"});if(r.ok&&r.cfg)cfg=norm(r.cfg)}catch(e){}
+ try{const r=await get({a:"config"});if(r.ok&&r.cfg)cfg=norm(r.cfg);if(r.ok)setBanner(r.banner)}catch(e){}
  ready=true;render();
  if(mine.length)try{const r=await get({a:"mine",codes:mine.map(m=>m.code+":"+m.token).join(",")});if(r.ok){const st=Object.fromEntries(r.items.map(i=>[i.code,i.status]));mine=mine.filter(m=>st[m.code]).map(m=>({...m,status:st[m.code]}));store.set(mine);if(view()==="book")render()}}catch(e){}
  setInterval(()=>{if(view()==="admin"&&(pin||offline)){loadSoon();loadChats()}},20000);

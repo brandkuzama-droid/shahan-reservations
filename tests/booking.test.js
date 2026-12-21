@@ -1,6 +1,6 @@
 // Runs the real Code.gs against an in-memory sheet that, like Google's, rejects a size mismatch.
 const fs=require('fs');const g=fs.readFileSync(process.argv[2],'utf8');
-const mk=()=>{const d=[];const sh={appendRow:r=>{d.push(r.slice())},getLastRow:()=>d.length,getLastColumn:()=>d[0]?d[0].length:0,setFrozenRows(){},hideColumns(){},getDataRange:()=>({getDisplayValues:()=>d.map(r=>r.map(String))}),
+const mk=()=>{const d=[];const sh={clearContents(){d.length=0},appendRow:r=>{d.push(r.slice())},getLastRow:()=>d.length,getLastColumn:()=>d[0]?d[0].length:0,setFrozenRows(){},hideColumns(){},getDataRange:()=>({getDisplayValues:()=>d.map(r=>r.map(String))}),
  getRange:(r,c,n=1,m=1)=>{const o={setNumberFormat:()=>o,setFontWeight:()=>o,setValue:v=>{d[r-1][c-1]=v;return o},setValues:v=>{if(v.length!==n||v[0].length!==m)throw new Error('columns: data '+v[0].length+', range '+m);v.forEach((x,i)=>d[r-1+i]=x.slice());return o},getDisplayValues:()=>d.slice(r-1,r-1+n)};return o},d};return sh};
 const sheets={};const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>sheets[n]=mk()};
 const props={PIN:'1'};const fmt=(d,tz,f)=>{const x=new Date(d.getTime()+3*36e5).toISOString();return f==='yyyy-MM-dd'?x.slice(0,10):f==='HH:mm'?x.slice(11,16):x.slice(0,16).replace('T',' ')};
@@ -48,4 +48,20 @@ if(half||!both){console.log('FAIL switch');process.exit(1)}
 delete props.WA_MAP;const gm=Date.prototype.getMinutes;Date.prototype.getMinutes=()=>7;f.sendReminders();const at7=props.WA_MAP;Date.prototype.getMinutes=()=>10;f.sendReminders();const at10=props.WA_MAP;Date.prototype.getMinutes=gm;
 console.log('auto check: minute 7',at7==='1','minute 10',at10==='1');if(at7==='1'||at10!=='1'){console.log('FAIL auto check');process.exit(1)}
 delete props.WA_MAP;delete props.WA_TOKEN;
+// Promo banner: PIN needed, dates respected, picture survives the split over cells, bad input refused, bookings untouched.
+const bg=(p={})=>f.doGet({parameter:{a:'banner',...p}}),cg=()=>f.doGet({parameter:{a:'config'}}).banner,bp=(b,pin='1')=>post({a:'banner',pin,banner:b});
+const pic='data:image/jpeg;base64,'+'+/9A'.repeat(30000),D=n=>fmt(new Date(Date.now()+n*864e5),'','yyyy-MM-dd');
+const chk=(n,ok)=>{if(!ok){console.log('FAIL banner: '+n);process.exit(1)}};
+chk('none yet',cg()===null&&bg().img==='');
+chk('needs pin',bp({on:true,title:{ar:'x'}},'9').err==='pin'&&bg({pin:'9'}).err==='pin'&&cg()===null);
+chk('empty',bp({on:true}).err==='empty');chk('script link',bp({on:true,title:{ar:'x'},link:'javascript:alert(1)'}).err==='link');
+chk('dates',bp({on:true,title:{ar:'x'},from:D(2),until:D(1)}).err==='dates');
+chk('bad picture',bp({on:true,img:'data:image/svg+xml;base64,AAAA',w:1,h:1}).err==='img'&&bp({on:true,img:pic.padEnd(400001,'A'),w:1,h:1}).err==='img');
+const b1=bp({on:true,title:{ar:'عرض'},link:'https://bookshahan.com',img:pic,w:1200,h:500});
+chk('saved and shown',b1.ok&&cg().v===b1.banner.v&&cg().w===1200&&bg().img===pic);
+chk('text edit keeps picture',bp({on:true,title:{ar:'جديد'}}).banner.v===b1.banner.v&&bg().img===pic);
+bp({on:true,title:{ar:'x'},from:D(1)});chk('scheduled hidden from guests',cg()===null&&bg().img===''&&bg({pin:'1'}).img===pic);
+bp({on:true,title:{ar:'x'},until:D(-1)});chk('ended',cg()===null);bp({on:true,title:{ar:'x'},from:D(0),until:D(0)});chk('one day',!!cg());
+bp({on:false,title:{ar:'x'}});chk('off',cg()===null);bp({on:true,title:{ar:'x'},img:''});chk('picture removed',cg().v===''&&bg().img==='');
+post({a:'config',pin:'1',cfg:f.doGet({parameter:{a:'config'}}).cfg});chk('settings save keeps banner',!!cg());console.log('banner ok');
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));
