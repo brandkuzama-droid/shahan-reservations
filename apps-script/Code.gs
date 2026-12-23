@@ -16,13 +16,12 @@ const SHEET = 'Bookings';
 const HEAD = ['code', 'token', 'created', 'branch', 'date', 'time', 'seat', 'guests', 'name', 'phone', 'notes', 'status', 'lang', 'reminded', 'whatsapp', 'ready_at', 'offer_sent'];
 const STATUSES = ['pending', 'confirmed', 'ready', 'seated', 'done', 'noshow', 'cancelled'];
 // WhatsApp message templates, created in Meta WhatsApp Manager in ar, en and ur (see WHATSAPP.md).
-const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_15min', ready: 'shahan_table_ready_5min', readyOld: 'shahan_table_ready', staff: 'shahan_new_booking', ticketMap: 'shahan_ticket_map', reminderMap: 'shahan_reminder_map', offer: 'shahan_offer' };
+const TPL = { ticket: 'shahan_booking_ticket', confirmed: 'shahan_booking_confirmed', reminder: 'shahan_reminder_15min', ready: 'shahan_table_ready', staff: 'shahan_new_booking', ticketMap: 'shahan_ticket_map', reminderMap: 'shahan_reminder_map', offer: 'shahan_offer' };
 // WhatsApp conversation log for the dashboard chat tab (one row per message, in or out).
 const MSHEET = 'Messages';
 const MHEAD = ['time', 'phone', 'code', 'dir', 'kind', 'text', 'status', 'wamid', 'name'];
 const LEAD_MIN = 15;     // the soonest a guest can book from now (also LEAD in index.html)
 const REMIND_MIN = 15;   // reminder this many minutes before the booking
-const NOSHOW_MIN = 5;    // after "table ready", cancel if the guest has not arrived (status not seated) within this many minutes
 
 const DEFAULT_CFG = {
   name: { ar: 'شاهان', en: 'Shahan', ur: 'شاہان' },
@@ -86,6 +85,8 @@ function rows() {
   return v.slice(1).map((r, i) => { const o = { _row: i + 2 }; HEAD.forEach((h, j) => o[h] = r[j]); o.guests = +o.guests || 0; return o; });
 }
 const pub = r => ({ code: r.code, branch: r.branch, date: r.date, time: r.time, seat: r.seat, guests: r.guests, status: r.status });
+// Cancelled guests and no-shows give their table back.
+const holdsTable = r => r.status !== 'cancelled' && r.status !== 'noshow';
 const pinOk = p => p && String(p) === PropertiesService.getScriptProperties().getProperty('PIN');
 
 // Booking codes whose "table ready" message really reached the phone. "sent" only means Meta accepted it; delivery comes later through the webhook.
@@ -112,7 +113,7 @@ function doGet(e) {
     if (q.a === 'avail') {
       // tables in use per seat@time for one branch and date: counts only, no names or numbers
       const tb = {};
-      rows().filter(r => r.branch === q.branch && r.date === q.date && r.status !== 'cancelled')
+      rows().filter(r => r.branch === q.branch && r.date === q.date && holdsTable(r))
         .forEach(r => { const k = (r.seat || 'indoor') + '@' + r.time; tb[k] = (tb[k] || 0) + 1; });
       return json({ ok: true, tb, closed: isClosed() });
     }
@@ -276,7 +277,7 @@ function book(q, later) {
 
   const all = rows();
   const D = +c.dur || 90; const x = mAbs(b, q.date, q.time);
-  const used = all.filter(r => r.branch === b.id && r.date === q.date && (r.seat || 'indoor') === seat && r.status !== 'cancelled'
+  const used = all.filter(r => r.branch === b.id && r.date === q.date && (r.seat || 'indoor') === seat && holdsTable(r)
     && Math.abs(mAbs(b, q.date, r.time) - x) < D).length;
   if (used >= capOf(b, seat)) return { ok: false, err: 'full' };
 
@@ -370,8 +371,8 @@ function notify(r, kind) {
       out = map ? send(TPL.reminderMap, L => [nm, fmtTime(r.time, L), br(L)]) : '';
       if (!/^sent/.test(out)) out = send(TPL.reminder, L => [nm, fmtTime(r.time, L), br(L)]);
     } else {
-      out = send(TPL.ready, L => [nm, br(L), r.code]);
-      if (!/^sent/.test(out)) out = send(TPL.readyOld, L => [nm, br(L)]) + ' (old)';
+      // Not the "5min" template: its text promises an automatic cancellation, which no longer happens.
+      out = send(TPL.ready, L => [nm, br(L)]);
     }
     if (out !== 'off' && r._row) sheet().getRange(r._row, HEAD.indexOf('whatsapp') + 1).setValue(kind + ': ' + out);
     return out;
@@ -407,14 +408,8 @@ function startOf(b, r) {
 function sendReminders() {
   const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
   try {
-    const c = cfg(); const now = Date.now(); const col = HEAD.indexOf('reminded') + 1; const got = readyDelivered();
+    const c = cfg(); const now = Date.now(); const col = HEAD.indexOf('reminded') + 1;
     rows().forEach(r => {
-      // Never cancel a guest who was not told: without confirmed delivery the cashier calls instead.
-      if (r.status === 'ready' && got[r.code] && r.ready_at && now - new Date(r.ready_at).getTime() > NOSHOW_MIN * 60000) {
-        sheet().getRange(r._row, HEAD.indexOf('status') + 1).setValue('cancelled');
-        sheet().getRange(r._row, HEAD.indexOf('notes') + 1).setValue(clean((r.notes ? r.notes + ' | ' : '') + 'auto-cancelled: no show ' + NOSHOW_MIN + ' min after table ready', 400));
-        return;
-      }
       if (r.reminded || ['confirmed', 'pending'].indexOf(r.status) < 0) return;
       const b = c.branches.find(x => x.id === r.branch); if (!b) return;
       const left = (startOf(b, r).getTime() - now) / 60000;

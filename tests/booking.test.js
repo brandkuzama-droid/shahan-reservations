@@ -11,13 +11,15 @@ const r=post({a:'book',branch:'b1',date:day,time:'20:00',seat:'outdoor',guests:3
 console.log('book',r.ok,r.err||'');if(!r.ok)process.exit(1);
 console.log('ready',post({a:'status',pin:'1',code:r.booking.code,status:'ready'}));
 const a=f.doGet({parameter:{a:'admin',pin:'1',date:day}}).rows[0];console.log(a.status,!!a.ready_at,a.guests,a.seat,a.notes);
-// Auto-cancel needs proof of delivery, not just "sent".
+// Nothing is cancelled by itself, however late the guest is; a no-show marked by staff frees the table.
 const st=()=>f.doGet({parameter:{a:'admin',pin:'1',date:day}}).rows[0];
 const log=s=>f.logMsg({code:r.booking.code,phone:'966500000000',dir:'out',kind:'shahan_table_ready_5min',status:s,text:'x'});
 f.sheet().getRange(2,f.HEAD.indexOf('ready_at')+1).setValue(new Date(Date.now()-6*6e4).toISOString());
+f.sheet().getRange(2,f.HEAD.indexOf('ready_at')+1).setValue(new Date(Date.now()-50*6e4).toISOString());
 log('sent');f.sendReminders();const s1=st();log('delivered');const s2=st();f.sendReminders();const s3=st();
+const tb=()=>f.doGet({parameter:{a:'avail',branch:'b1',date:day}}).tb['outdoor@20:00']||0,t1=tb();post({a:'status',pin:'1',code:r.booking.code,status:'noshow'});const t2=tb();post({a:'status',pin:'1',code:r.booking.code,status:'ready'});
 console.log('accepted only:',s1.status,s1.ready_sent,'| delivered:',s2.ready_sent,s3.status);
-if(s1.status!=='ready'||s1.ready_sent||!s2.ready_sent||s3.status!=='cancelled'){console.log('FAIL auto-cancel');process.exit(1)}
+if(s1.status!=='ready'||s1.ready_sent||!s2.ready_sent||s3.status!=='ready'||t1!==1||t2!==0||!s1.created){console.log('FAIL no auto-cancel',t1,t2);process.exit(1)}
 // A busy booking lock must not stop webhooks, and webhooks must not need it.
 props.WH_KEY='k';props.WA_PHONE_ID='9';props.BUSY=1;
 const wb=id=>post({a:'wa_in',key:'k',body:{entry:[{changes:[{value:{metadata:{phone_number_id:id},messages:[{from:'966511111111',id:'w1',type:'text',timestamp:'1790000000',text:{body:'hi'}}]}}]}]}});
@@ -107,4 +109,8 @@ const k=b();bad4('open by default',k.ok&&shut()===false);bad4('needs pin',cl(tru
 bad4('stops',cl(true).closed===true&&b().err==='closed'&&shut()===true&&f.doGet({parameter:{a:'avail',branch:'b1',date:day}}).closed===true&&f.doGet({parameter:{a:'admin',pin:'1',date:day}}).closed===true);
 bad4('old booking kept',f.doGet({parameter:{a:'mine',codes:k.booking.code+':'+k.booking.token}}).items[0].status==='confirmed');bad4('can cancel',post({a:'cancel',code:k.booking.code,token:k.booking.token}).ok);
 bad4('opens again',cl(false).closed===false&&b().ok);console.log('busy ok')}
+// The "table ready" message must not promise a cancellation.
+{let used=[];props.WA_TOKEN='t';globalThis.UrlFetchApp.fetch=(u,o)=>{used.push(JSON.parse(o.payload).template);return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({messages:[{id:'z'}]})}};
+f.notify({code:'S3',branch:'b1',date:day,time:'20:00',guests:2,name:'A',phone:'0500000000',lang:'ar'},'ready');delete props.WA_TOKEN;
+if(used.length!==1||used[0].name!=='shahan_table_ready'||used[0].components[0].parameters.length!==2){console.log('FAIL ready message',JSON.stringify(used));process.exit(1)}console.log('ready message ok')}
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));
