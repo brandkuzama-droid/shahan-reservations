@@ -101,7 +101,7 @@ function readyDelivered() {
 function doGet(e) {
   try {
     const q = e.parameter || {};
-    if (q.a === 'config') { const b = bannerMeta(); return json({ ok: true, cfg: cfg(), banner: bannerLive(b) ? b : null }); }
+    if (q.a === 'config') { const b = bannerMeta(); return json({ ok: true, cfg: cfg(), banner: bannerLive(b) ? b : null, closed: isClosed() }); }
     if (q.a === 'banner') {
       // Guests get the picture only while the banner is showing; staff get it any time, to edit it.
       if (q.pin && !pinOk(q.pin)) return json({ ok: false, err: 'pin' });
@@ -114,7 +114,7 @@ function doGet(e) {
       const tb = {};
       rows().filter(r => r.branch === q.branch && r.date === q.date && r.status !== 'cancelled')
         .forEach(r => { const k = (r.seat || 'indoor') + '@' + r.time; tb[k] = (tb[k] || 0) + 1; });
-      return json({ ok: true, tb });
+      return json({ ok: true, tb, closed: isClosed() });
     }
     if (q.a === 'offer') {
       if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
@@ -128,7 +128,7 @@ function doGet(e) {
     if (q.a === 'admin') {
       if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
       const got = readyDelivered();
-      return json({ ok: true, staff: staffPhones().join(', '), rows: rows().filter(r => r.date === q.date).map(r => Object.assign(pub(r), { name: r.name, phone: r.phone, notes: r.notes, created: r.created, ready_at: r.ready_at, ready_sent: !!got[r.code] })) });
+      return json({ ok: true, closed: isClosed(), staff: staffPhones().join(', '), rows: rows().filter(r => r.date === q.date).map(r => Object.assign(pub(r), { name: r.name, phone: r.phone, notes: r.notes, created: r.created, ready_at: r.ready_at, ready_sent: !!got[r.code] })) });
     }
     if (q.a === 'chats') {
       if (!pinOk(q.pin)) return json({ ok: false, err: 'pin' });
@@ -186,6 +186,10 @@ function write(q, later) {
       return json({ ok: true, sent: false }); // not delivered yet; the dashboard picks up delivery on its next refresh
     }
     return json({ ok: true });
+  }
+  if (q.a === 'closed') {
+    PropertiesService.getScriptProperties().setProperty('CLOSED', q.on === true ? '1' : '');
+    return json({ ok: true, closed: isClosed() });
   }
   if (q.a === 'staff') {
     // Numbers that get a WhatsApp message for every new booking (up to STAFF_MAX). Kept out of the public config.
@@ -251,7 +255,10 @@ function saveBanner(n, k) {
   return { ok: true, banner: b };
 }
 
+// The "busy" switch: no bookings from the site until staff turn it off. Bookings already made are not touched.
+function isClosed() { return PropertiesService.getScriptProperties().getProperty('CLOSED') === '1'; }
 function book(q, later) {
+  if (isClosed()) return { ok: false, err: 'closed' };
   const c = cfg();
   const b = c.branches.find(x => x.id === q.branch);
   if (!b) return { ok: false, err: 'branch' };

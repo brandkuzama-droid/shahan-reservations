@@ -100,4 +100,11 @@ if(soonest<=1380&&soonest>=30){const r1=at(D(0),hm(soonest));bad3('15 minutes ah
  bad3('no reminder when booked late',dd().getRange(n,1,1,1).getDisplayValues()[0][iR]==='skip');
  dd().getRange(n,iR+1).setValue('');dd().getRange(n,iC+1).setValue(D(-1)+' 10:00');f.sendReminders();bad3('normal reminder',dd().getRange(n,1,1,1).getDisplayValues()[0][iR]==='yes')}else console.log('(lead time not tested at this hour)');
 props.CFG=keepC;console.log('hours ok')}
+// Busy switch: staff only, stops new bookings, keeps old ones, and guests can still cancel.
+{const cl=(on,pin='1')=>post({a:'closed',pin,on}),shut=()=>f.doGet({parameter:{a:'config'}}).closed,bad4=(n,ok)=>{if(!ok){console.log('FAIL busy: '+n);process.exit(1)}};
+const b=()=>post({a:'book',branch:'b1',date:day,time:'16:00',seat:'outdoor',guests:1,name:'B',phone:'0513131313',lang:'ar'});
+const k=b();bad4('open by default',k.ok&&shut()===false);bad4('needs pin',cl(true,'9').err==='pin'&&shut()===false);
+bad4('stops',cl(true).closed===true&&b().err==='closed'&&shut()===true&&f.doGet({parameter:{a:'avail',branch:'b1',date:day}}).closed===true&&f.doGet({parameter:{a:'admin',pin:'1',date:day}}).closed===true);
+bad4('old booking kept',f.doGet({parameter:{a:'mine',codes:k.booking.code+':'+k.booking.token}}).items[0].status==='confirmed');bad4('can cancel',post({a:'cancel',code:k.booking.code,token:k.booking.token}).ok);
+bad4('opens again',cl(false).closed===false&&b().ok);console.log('busy ok')}
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));
