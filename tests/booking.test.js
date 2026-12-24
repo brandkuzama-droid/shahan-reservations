@@ -1,10 +1,11 @@
 // Runs the real Code.gs against an in-memory sheet that, like Google's, rejects a size mismatch.
 const fs=require('fs');const g=fs.readFileSync(process.argv[2],'utf8');
 const mk=()=>{const d=[];const sh={clearContents(){d.length=0},appendRow:r=>{d.push(r.slice())},getLastRow:()=>d.length,getLastColumn:()=>d[0]?d[0].length:0,setFrozenRows(){},hideColumns(){},getDataRange:()=>({getDisplayValues:()=>d.map(r=>r.map(String))}),
- getRange:(r,c,n=1,m=1)=>{const o={setNumberFormat:()=>o,setFontWeight:()=>o,setValue:v=>{d[r-1][c-1]=v;return o},setValues:v=>{if(v.length!==n||v[0].length!==m)throw new Error('columns: data '+v[0].length+', range '+m);v.forEach((x,i)=>d[r-1+i]=x.slice());return o},getDisplayValues:()=>d.slice(r-1,r-1+n)};return o},d};return sh};
+ getRange:(r,c,n=1,m=1)=>{if(r==='H:H')return{createTextFinder:id=>({matchEntireCell:()=>({findNext:()=>{const i=d.findIndex(x=>x[7]===id);return i<0?null:{getRow:()=>i+1}}})})};const o={getValue:()=>d[r-1][c-1],setNumberFormat:()=>o,setFontWeight:()=>o,setValue:v=>{d[r-1][c-1]=v;return o},setValues:v=>{if(v.length!==n||v[0].length!==m)throw new Error('columns: data '+v[0].length+', range '+m);v.forEach((x,i)=>d[r-1+i]=x.slice());return o},getDisplayValues:()=>d.slice(r-1,r-1+n)};return o},d};return sh};
 const sheets={};const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>sheets[n]=mk()};
 const props={PIN:'1'};const fmt=(d,tz,f)=>{const x=new Date(d.getTime()+3*36e5).toISOString();return f==='yyyy-MM-dd'?x.slice(0,10):f==='HH:mm'?x.slice(11,16):x.slice(0,16).replace('T',' ')};
-const env={SpreadsheetApp:{flush(){},openById:()=>ss,getActive:()=>ss},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}),MimeType:{}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){if(props.BUSY)throw new Error('lock busy')},releaseLock(){}})},Utilities:{parseDate:s=>new Date(s.replace(' ','T')+':00+03:00'),getUuid:()=>crypto.randomUUID(),formatDate:fmt},Logger:{log(){}}};
+const cache={};let propReads=0;
+const env={CacheService:{getScriptCache:()=>({get:k=>cache[k]??null,put:(k,v)=>{if(cache.DOWN)throw new Error('cache down');cache[k]=v}})},SpreadsheetApp:{flush(){},openById:()=>ss,getActive:()=>ss},PropertiesService:{getScriptProperties:()=>({getProperty:k=>{propReads++;return props[k]??null},setProperty:(k,v)=>props[k]=v})},ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}),MimeType:{}},LockService:{getScriptLock:()=>({tryLock:()=>true,waitLock(){if(props.BUSY)throw new Error('lock busy')},releaseLock(){}})},Utilities:{parseDate:s=>new Date(s.replace(' ','T')+':00+03:00'),getUuid:()=>crypto.randomUUID(),formatDate:fmt},Logger:{log(){}}};
 const f=new Function(...Object.keys(env),g+';return{setup,doGet,doPost,logMsg,sendReminders,sheet,HEAD,notifyStaff,notify,useMapTemplates,sendOffers}')(...Object.values(env));f.setup();
 const post=b=>f.doPost({postData:{contents:JSON.stringify(b)}});const day=fmt(new Date(Date.now()+864e5),'','yyyy-MM-dd');
 const r=post({a:'book',branch:'b1',date:day,time:'20:00',seat:'outdoor',guests:3,name:'Test',phone:'0500000000',notes:'n',lang:'ar'});
@@ -113,4 +114,14 @@ bad4('opens again',cl(false).closed===false&&b().ok);console.log('busy ok')}
 {let used=[];props.WA_TOKEN='t';globalThis.UrlFetchApp.fetch=(u,o)=>{used.push(JSON.parse(o.payload).template);return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({messages:[{id:'z'}]})}};
 f.notify({code:'S3',branch:'b1',date:day,time:'20:00',guests:2,name:'A',phone:'0500000000',lang:'ar'},'ready');delete props.WA_TOKEN;
 if(used.length!==1||used[0].name!=='shahan_table_ready'||used[0].components[0].parameters.length!==2){console.log('FAIL ready message',JSON.stringify(used));process.exit(1)}console.log('ready message ok')}
+// Change marker: moves on every change the list shows, stays put otherwise, and costs no property reads.
+{const v=()=>f.doGet({parameter:{a:'rev'}}).rev,bad5=(n,ok)=>{if(!ok){console.log('FAIL rev: '+n);process.exit(1)}};let v0=v();
+const moved=()=>{const n=v(),m=n!==v0;v0=n;return m};const n0=propReads;bad5('stays',!!v0&&!moved()&&!moved());bad5('no property reads',propReads===n0);
+const k=post({a:'book',branch:'b1',date:day,time:'17:00',seat:'outdoor',guests:1,name:'R',phone:'0514141414',lang:'ar'});bad5('book',k.ok&&moved());
+post({a:'status',pin:'1',code:k.booking.code,status:'seated'});bad5('status',moved());post({a:'closed',pin:'1',on:true});bad5('closed',moved());post({a:'closed',pin:'1',on:false});moved();
+f.doGet({parameter:{a:'admin',pin:'1',date:day}});bad5('reading does not move it',!moved());
+props.WH_KEY='k';props.WA_PHONE_ID='9';const dl=id=>post({a:'wa_in',key:'k',body:{entry:[{changes:[{value:{metadata:{phone_number_id:'9'},statuses:[{id,status:'delivered'}]}}]}]}});
+f.logMsg({code:k.booking.code,phone:'966514141414',dir:'out',kind:'shahan_table_ready',status:'sent',text:'x',wamid:'rd1'});f.logMsg({code:k.booking.code,phone:'966514141414',dir:'out',kind:'shahan_ticket_map',status:'sent',text:'x',wamid:'tk1'});moved();
+bad5('ticket delivery ignored',dl('tk1').ok&&!moved());bad5('ready delivery',dl('rd1').ok&&moved());
+cache.DOWN=1;bad5('cache trouble never blocks a change',post({a:'cancel',code:k.booking.code,token:k.booking.token}).ok);delete cache.DOWN;console.log('rev ok')}
 console.log('cancel',post({a:'cancel',code:r.booking.code,token:r.booking.token}));

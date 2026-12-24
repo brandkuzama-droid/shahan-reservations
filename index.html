@@ -381,15 +381,25 @@ async function cancelMine(code){const b=mine.find(x=>x.code===code);if(!b)return
  await loadAvail(b.branch,b.date,true);render()}
 const startOf=b=>{const B=cfg.branches.find(x=>x.id===b.branch);if(!B)return null;const d=pd(b.date);d.setMinutes(mAbs(B,b.date,b.time));return d};
 function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.start();o.stop(actx.currentTime+.6)}catch(e){}}
+/* The list follows changes within seconds: a tiny "anything new?" question every 3 seconds, and the full list only when the answer changes. */
+let rev="",polling=false,saving=0,mut=0,touchAt=0;
+for(const ev of ["pointerdown","keydown"])document.addEventListener(ev,()=>touchAt=Date.now(),true);
+const editing=()=>{const x=document.activeElement,d=Date.now()-touchAt;return d<400||!!x?.closest?.(".br,.fields")||(x?.tagName==="SELECT"||x?.id==="ad")&&d<15000}; // never redraw under someone's hand
+function paint(){const q=document.activeElement?.id==="aq"?document.activeElement:null,at=q&&[q.selectionStart,q.selectionEnd];if(q)A.q=q.value;render();if(q){const i=$("#aq");if(i){i.focus();i.setSelectionRange(...at)}}}
+async function pollList(){if(polling||saving||document.hidden||view()!=="admin"||!(pin||offline)||A.tab!=="list"||A.loaded!==A.date||editing())return;
+ polling=true;try{const v=await get({a:"rev"});if(v.ok&&v.rev!==rev){const m=mut,d=A.date,r=await get({a:"admin",pin,date:d});
+  if(r.err==="pin")logout(t("badPin"));
+  else if(r.ok&&m===mut&&d===A.date&&!editing()){rev=v.rev;const was=JSON.stringify(all)+CL;all=r.rows||[];if(!clBusy)CL=!!r.closed;if(was!==JSON.stringify(all)+CL&&view()==="admin")paint();loadSoon()}}}catch(e){}
+ polling=false}
 async function loadSoon(){if(!pin&&!offline)return;const y=new Date();y.setDate(y.getDate()-1);let list=[];
- for(const d of [ymd(y),todayS()]){if(d===A.date&&A.loaded===A.date){list=list.concat(all);continue}try{const r=await get({a:"admin",pin,date:d});if(r.ok)list=list.concat(r.rows||[])}catch(e){}}
+ for(const d of new Date().getHours()<5?[ymd(y),todayS()]:[todayS()]){if(d===A.date&&A.loaded===A.date){list=list.concat(all);continue}try{const r=await get({a:"admin",pin,date:d});if(r.ok)list=list.concat(r.rows||[])}catch(e){}}
  checkSoon(list)}
 function checkSoon(list){if(!shown("alerts"))list=[];const now=Date.now();
  waiting=list.filter(b=>b.status==="ready"&&b.ready_at).map(b=>({...b,mins:Math.floor((now-new Date(b.ready_at).getTime())/60000)})).filter(b=>b.mins<90);
  soon=list.filter(b=>["pending","confirmed"].includes(b.status)).map(b=>({...b,left:(startOf(b)-now)/60000})).filter(b=>b.left<=5&&b.left>=-30).sort((a,b)=>a.left-b.left);
  const fresh=soon.some(b=>!alerted.has(b.code));soon.forEach(b=>alerted.add(b.code));if(fresh)beep();
- if(view()==="admin"){C.focus=document.activeElement?.id==="rt";render()}}
-async function loadAdmin(){A.loaded=A.date;try{const r=await get({a:"admin",pin,date:A.date});if(r.ok){all=r.rows||[];if(!clBusy)CL=!!r.closed;if(A.staffDraft===undefined)A.staff=r.staff||"";admin=true;setTimeout(loadSoon)}else if(r.err==="pin"){logout(t("badPin"));return}else A.msg=t("neterr")}catch(e){A.msg=t("neterr")}if(view()==="admin")render()}
+ if(view()==="admin"&&!editing()){C.focus=document.activeElement?.id==="rt";paint()}}
+async function loadAdmin(){A.loaded=A.date;try{const r=await get({a:"admin",pin,date:A.date});if(r.ok){all=r.rows||[];if(!clBusy)CL=!!r.closed;if(A.staffDraft===undefined)A.staff=r.staff||"";admin=true;setTimeout(loadSoon)}else if(r.err==="pin"){logout(t("badPin"));return}else A.msg=t("neterr")}catch(e){A.msg=t("neterr")}if(view()==="admin")paint()}
 async function login(p){A.msg="";try{const r=await post({a:"login",pin:p});if(r.ok){beep();pin=p;try{sessionStorage.setItem("shahan-pin",p)}catch(e){}A.loaded=null;admin=true}else A.msg=t("badPin")}catch(e){A.msg=t("neterr")}render()}
 function logout(msg){pin="";admin=false;all=[];A.loaded=null;A.msg=typeof msg==="string"?msg:"";try{sessionStorage.removeItem("shahan-pin")}catch(e){}render()}
 
@@ -471,7 +481,7 @@ async function sendReply(){const c=C.list.find(x=>x.phone===C.sel);const text=($
  C.busy=false;C.focus=true;await loadChats()}
 function readCfg(){const c={hide:cfg.hide||[],name:{},step:+($("#stp")?.value||30),dur:+($("#dur")?.value||90),branches:[]};for(const i of document.querySelectorAll("[data-rn]"))c.name[i.dataset.rn]=i.value.trim().slice(0,60);
  for(const r of document.querySelectorAll(".br")){const o=cfg.branches[+r.dataset.i]||{};const g=k=>r.querySelector(`[data-k=${k}]`).value;c.branches.push({id:o.id||"b"+Date.now().toString(36)+r.dataset.i,name:{ar:g("ar"),en:g("en"),ur:g("ur")},addr:{ar:g("aar"),en:g("aen"),ur:g("aur")},hours:[0,1,2,3,4,5,6].map(d=>({open:g("o"+d)||"13:00",close:g("c"+d)||"00:00"})),open:g("o0")||"13:00",close:g("c0")||"00:00",cap:{indoor:Math.max(0,+g("capi")||0),outdoor:Math.max(0,+g("capo")||0)}})}return c}
-async function setStatus(code,st){A.msg="";try{const r=await post({a:"status",pin,code,status:st});if(!r.ok){if(r.err==="pin")logout();else A.msg=t("neterr")}else all=all.map(x=>x.code===code?{...x,status:st,ready_at:st==="ready"?new Date().toISOString():x.ready_at,ready_sent:st==="ready"&&r.sent!==undefined?r.sent:x.ready_sent}:x)}catch(e){A.msg=t("neterr")}render()}
+async function setStatus(code,st){A.msg="";saving++;mut++;try{const r=await post({a:"status",pin,code,status:st});if(!r.ok){if(r.err==="pin")logout();else A.msg=t("neterr")}else all=all.map(x=>x.code===code?{...x,status:st,ready_at:st==="ready"?new Date().toISOString():x.ready_at,ready_sent:st==="ready"&&r.sent!==undefined?r.sent:x.ready_sent}:x)}catch(e){A.msg=t("neterr")}saving--;mut++;render()}
 
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;
@@ -513,10 +523,11 @@ addEventListener("hashchange",render);
 
 /* ---------- data ---------- */
 /* Without config.js's SHAHAN_API the page runs on this in-memory stand-in for the Apps Script backend (same rules, nothing saved). */
-function MOCK(){const rows=[],msgs=[];let shut=false,C=DEF,stf="",bn=null,bimg="",off=null,oimg="";const bl=()=>bnState(bn)==="live";
+function MOCK(){const rows=[],msgs=[];let shut=false,rv=1,C=DEF,stf="",bn=null,bimg="",off=null,oimg="";const bl=()=>bnState(bn)==="live";
  const wp=p=>{let d=String(p).replace(/\D/g,"");if(/^05\d{8}$/.test(d))d="966"+d.slice(1);return d};
  const say=(r,dir,kind,text,status)=>msgs.push({time:new Date().toISOString(),phone:wp(r.phone),code:r.code,dir,kind,text,status:status||(dir==="in"?"received":"sent"),name:r.name});const D=()=>+C.dur||90;
  return{async get(p){
+  if(p.a==="rev")return{ok:true,rev:"m"+rv};
   if(p.a==="config")return{ok:true,cfg:C,banner:bl()?bn:null,closed:shut};
   if(p.a==="banner")return{ok:true,banner:bn,img:bimg};
   if(p.a==="offer")return{ok:true,banner:off,img:oimg,ready:false,sent:0};
@@ -528,7 +539,7 @@ function MOCK(){const rows=[],msgs=[];let shut=false,C=DEF,stf="",bn=null,bimg="
    msgs.forEach(m=>{const c=cv(m.phone);c.msgs.push(m);if(m.time>c.last)c.last=m.time});
    return{ok:true,chats:Object.values(M).sort((a,b)=>b.last.localeCompare(a.last))}}
   return{ok:false,err:"action"}},
- async post(q){
+ async post(q){if(/^(book|cancel|status|closed)$/.test(q.a))rv++;
   if(q.a==="login")return{ok:true};
   if(q.a==="closed"){shut=q.on===true;return{ok:true,closed:shut}}
   if(q.a==="book"&&shut)return{ok:false,err:"closed"};
@@ -555,7 +566,8 @@ const norm=d=>({hide:Array.isArray(d.hide)?d.hide.filter(k=>SECS.includes(k)):[]
  ready=true;render();
  if(mine.length)try{const r=await get({a:"mine",codes:mine.map(m=>m.code+":"+m.token).join(",")});if(r.ok){const st=Object.fromEntries(r.items.map(i=>[i.code,i.status]));mine=mine.filter(m=>st[m.code]).map(m=>({...m,status:st[m.code]}));store.set(mine);if(view()==="book")render()}}catch(e){}
  setInterval(()=>{if(view()==="admin"&&(pin||offline)){loadSoon();loadChats()}},20000);
- setInterval(()=>{if(document.hidden)return;if(view()==="admin"&&(pin||offline)&&A.tab!=="chat"&&!document.activeElement?.closest?.(".br,.fields,.filters,.vset"))loadAdmin();else if(view()==="book"&&S.branch)loadAvail(S.branch,S.date,true)},60000);
+ setInterval(pollList,3000);document.addEventListener("visibilitychange",pollList);
+ setInterval(()=>{if(document.hidden)return;if(view()==="admin"&&(pin||offline)&&A.tab!=="chat"&&!saving&&!editing())loadAdmin();else if(view()==="book"&&S.branch)loadAvail(S.branch,S.date,true)},60000);
 })();
 }
 </script>

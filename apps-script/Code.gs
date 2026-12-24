@@ -98,10 +98,17 @@ function readyDelivered() {
   return out;
 }
 
+/* ---------- change marker ---------- */
+// Open dashboards ask every 3 seconds whether anything changed. The marker lives in the cache, so asking reads neither the sheet
+// nor the script properties (Google caps property reads per day, and bookings need them). It is a random id with no guest data.
+function rev() { const c = CacheService.getScriptCache(); let v = c.get('REV'); if (!v) { v = Utilities.getUuid(); c.put('REV', v, 21600); } return v; }
+function bump() { try { CacheService.getScriptCache().put('REV', Utilities.getUuid(), 21600); } catch (err) { console.error('bump: ' + err); } } // dashboards still reload fully every minute
+
 /* ---------- reads ---------- */
 function doGet(e) {
   try {
     const q = e.parameter || {};
+    if (q.a === 'rev') return json({ ok: true, rev: rev() });
     if (q.a === 'config') { const b = bannerMeta(); return json({ ok: true, cfg: cfg(), banner: bannerLive(b) ? b : null, closed: isClosed() }); }
     if (q.a === 'banner') {
       // Guests get the picture only while the banner is showing; staff get it any time, to edit it.
@@ -157,6 +164,7 @@ function doPost(e) {
     lock.waitLock(20000);
     out = write(q, later);
     SpreadsheetApp.flush();
+    if (['book', 'cancel', 'status', 'closed'].indexOf(q.a) >= 0) bump();
   } catch (err) {
     return json({ ok: false, err: String(err.message || err) });
   } finally {
@@ -578,6 +586,7 @@ function waInbound(body) {
       const sc = msheet().getRange(cell.getRow(), MHEAD.indexOf('status') + 1);
       const cur = sc.getValue();
       if ((rank[st.status] || 0) > (rank[cur] || 0)) sc.setValue(st.status === 'failed' && st.errors ? 'failed: ' + [st.errors[0].code, st.errors[0].title, st.errors[0].error_data && st.errors[0].error_data.details].filter(Boolean).join(' | ') : st.status);
+      if (st.status === 'delivered' && /^shahan_table_ready/.test(msheet().getRange(cell.getRow(), MHEAD.indexOf('kind') + 1).getValue())) { SpreadsheetApp.flush(); bump(); } // the waiting card shows whether it arrived
     });
   }));
   return { ok: true, n };
