@@ -264,13 +264,14 @@ const capOf=(b,se)=>b.cap&&typeof b.cap==="object"?(+b.cap[se]||0):(se==="indoor
 const capAll=b=>capOf(b,"indoor")+capOf(b,"outdoor");
 const used=(b,d,tm,se)=>{const x=mAbs(b,d,tm),D=+cfg.dur||90;return Object.entries(slots[b.id+"_"+d]||{}).reduce((s,[k,n])=>{const[q,h]=k.split("@");return h&&q===se&&Math.abs(mAbs(b,d,h)-x)<D?s+n:s},0)};
 
-function view(){return location.hash==="#dashboard"?"admin":"book"}
+const onSet=()=>location.hash==="#settings"; // the settings page is a staff page too, so view() stays "admin" there
+function view(){return location.hash==="#dashboard"||onSet()?"admin":"book"}
 function shell(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==="en"?"ltr":"rtl";
- $("#rname").alt=cfg.name[lang]||cfg.name.en;document.title=(soon.length&&view()==="admin"?"⏰ ("+soon.length+") ":"")+(cfg.name[lang]||"")+" — "+t(view()==="admin"?"admin":"book");
+ $("#rname").alt=cfg.name[lang]||cfg.name.en;document.title=(soon.length&&view()==="admin"?"⏰ ("+soon.length+") ":"")+(cfg.name[lang]||"")+" — "+t(onSet()?"settings":view()==="admin"?"admin":"book");
  for(const b of document.querySelectorAll("#langs button"))b.setAttribute("aria-pressed",b.dataset.l===lang);
  const v=view();
- $("#views").innerHTML=`<button data-v="book" aria-pressed="${v==="book"}">${t("book")}</button>`+(admin||offline||v==="admin"?`<button data-v="dashboard" aria-pressed="${v==="admin"}">${t("admin")}</button>`:"");
+ $("#views").innerHTML=`<button data-v="book" aria-pressed="${v==="book"}">${t("book")}</button>`+(admin||offline||v==="admin"?`<button data-v="dashboard" aria-pressed="${v==="admin"&&!onSet()}">${t("admin")}</button><button data-v="settings" aria-pressed="${onSet()}">${t("settings")}</button>`:"");
 }
 function render(){if($("#nm"))keep();shell();if(view()!=="admin")return renderBook();
  // The banner form is redrawn while in use (alerts, refreshes): put the cursor back where it was.
@@ -386,7 +387,7 @@ let rev="",polling=false,saving=0,mut=0,touchAt=0;
 for(const ev of ["pointerdown","keydown"])document.addEventListener(ev,()=>touchAt=Date.now(),true);
 const editing=()=>{const x=document.activeElement,d=Date.now()-touchAt;return d<400||!!x?.closest?.(".br,.fields")||(x?.tagName==="SELECT"||x?.id==="ad")&&d<15000}; // never redraw under someone's hand
 function paint(){const q=document.activeElement?.id==="aq"?document.activeElement:null,at=q&&[q.selectionStart,q.selectionEnd];if(q)A.q=q.value;render();if(q){const i=$("#aq");if(i){i.focus();i.setSelectionRange(...at)}}}
-async function pollList(){if(polling||saving||document.hidden||view()!=="admin"||!(pin||offline)||A.tab!=="list"||A.loaded!==A.date||editing())return;
+async function pollList(){if(polling||saving||document.hidden||view()!=="admin"||onSet()||!(pin||offline)||A.tab!=="list"||A.loaded!==A.date||editing())return;
  polling=true;try{const v=await get({a:"rev"});if(v.ok&&v.rev!==rev){const m=mut,d=A.date,r=await get({a:"admin",pin,date:d});
   if(r.err==="pin")logout(t("badPin"));
   else if(r.ok&&m===mut&&d===A.date&&!editing()){rev=v.rev;const was=JSON.stringify(all)+CL;all=r.rows||[];if(!clBusy)CL=!!r.closed;if(was!==JSON.stringify(all)+CL&&view()==="admin")paint();loadSoon()}}}catch(e){}
@@ -398,11 +399,18 @@ function checkSoon(list){if(!shown("alerts"))list=[];const now=Date.now();
  waiting=list.filter(b=>b.status==="ready"&&b.ready_at).map(b=>({...b,mins:Math.floor((now-new Date(b.ready_at).getTime())/60000)})).filter(b=>b.mins<90);
  soon=list.filter(b=>["pending","confirmed"].includes(b.status)).map(b=>({...b,left:(startOf(b)-now)/60000})).filter(b=>b.left<=5&&b.left>=-30).sort((a,b)=>a.left-b.left);
  const fresh=soon.some(b=>!alerted.has(b.code));soon.forEach(b=>alerted.add(b.code));if(fresh)beep();
- if(view()==="admin"&&!editing()){C.focus=document.activeElement?.id==="rt";paint()}}
+ if(view()==="admin"&&!onSet()&&!editing()){C.focus=document.activeElement?.id==="rt";paint()}}
 async function loadAdmin(){A.loaded=A.date;try{const r=await get({a:"admin",pin,date:A.date});if(r.ok){all=r.rows||[];if(!clBusy)CL=!!r.closed;if(A.staffDraft===undefined)A.staff=r.staff||"";admin=true;setTimeout(loadSoon)}else if(r.err==="pin"){logout(t("badPin"));return}else A.msg=t("neterr")}catch(e){A.msg=t("neterr")}if(view()==="admin")paint()}
 async function login(p){A.msg="";try{const r=await post({a:"login",pin:p});if(r.ok){beep();pin=p;try{sessionStorage.setItem("shahan-pin",p)}catch(e){}A.loaded=null;admin=true}else A.msg=t("badPin")}catch(e){A.msg=t("neterr")}render()}
 function logout(msg){pin="";admin=false;all=[];A.loaded=null;A.msg=typeof msg==="string"?msg:"";try{sessionStorage.removeItem("shahan-pin")}catch(e){}render()}
 
+/* ---------- settings page ---------- */
+function settingsHtml(){return`<div class="wrap">${offline?`<div class="msg">${t("offline")}</div>`:""}<h1>${t("settings")}</h1>
+ <div class="vset"><h3>${t("vH")}</h3><p>${t("vS")}</p><div class="vgrid">${SECS.map(k=>`<label class="sw"><input type="checkbox" data-sec="${k}"${shown(k)?" checked":""}${vBusy?" disabled":""}>${t("vK")[k]}</label>`).join("")}</div><small>${t("vN")}</small>${vMsg?`<div class="msg" role="status">${esc(vMsg)}</div>`:""}</div>
+ <div class="fields" style="margin-bottom:22px;align-items:end"><label class="f">${t("stfL")}<input id="stf" type="text" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(A.staffDraft??A.staff)}"></label><div><button class="btn" id="savestf">${t("stfS")}</button></div><small class="full" style="color:var(--mute)">${t("stfH")}</small>${A.staffMsg?`<div class="msg full" style="margin:0">${esc(A.staffMsg)}</div>`:""}</div>
+ <div class="fields" style="margin-bottom:14px">${["ar","en","ur"].map(l=>`<label class="f">${t("rest")} (${l})<input data-rn="${l}" value="${esc(cfg.name[l]||"")}"></label>`).join("")}<label class="f">${t("slot")}<select id="stp">${[15,30,60].map(n=>`<option${+cfg.step===n?" selected":""}>${n}</option>`).join("")}</select></label><label class="f">${t("dur")}<select id="dur">${[60,90,120,150,180].map(n=>`<option${(+cfg.dur||90)===n?" selected":""}>${n}</option>`).join("")}</select></label></div>
+ <div id="brs">${cfg.branches.map((b,i)=>`<div class="br" data-i="${i}"><label class="f">${t("nameAr")}<input data-k="ar" value="${esc(b.name.ar)}"></label><label class="f">${t("nameEn")}<input data-k="en" value="${esc(b.name.en)}"></label><label class="f">${t("nameUr")}<input data-k="ur" value="${esc(b.name.ur)}"></label><label class="f">${t("addr")} (ar)<input data-k="aar" value="${esc(b.addr?.ar)}"></label><label class="f">${t("addr")} (en)<input data-k="aen" value="${esc(b.addr?.en)}"></label><label class="f">${t("addr")} (ur)<input data-k="aur" value="${esc(b.addr?.ur)}"></label><div class="days">${[0,1,2,3,4,5,6].map(d=>{const h=b.hours?.[d]||{open:b.open,close:b.close};return`<div class="dh"><b>${new Date(2024,8,1+d).toLocaleDateString(LOC[lang],{weekday:"long"})}</b><label class="f">${t("open")}<input data-k="o${d}" type="time" value="${esc(h.open)}"></label><label class="f">${t("close")}<input data-k="c${d}" type="time" value="${esc(h.close)}"></label></div>`}).join("")}</div><label class="f">${t("cap")} — ${t("seat").indoor}<input data-k="capi" type="number" min="0" value="${capOf(b,"indoor")}"></label><label class="f">${t("cap")} — ${t("seat").outdoor}<input data-k="capo" type="number" min="0" value="${capOf(b,"outdoor")}"></label><button class="btn ghost sm" data-del="${i}">${t("del")}</button></div>`).join("")}</div>
+ <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="addb">${t("add")}</button><button class="btn" id="savec">${t("save")}</button></p>${A.msg?`<div class="msg">${esc(A.msg)}</div>`:""}</div>`}
 /* ---------- dashboard ---------- */
 function renderAdmin(){
  if(!A.date)A.date=todayS();if(A.tab!=="list"&&!shown(A.tab))A.tab="list";
@@ -410,6 +418,7 @@ function renderAdmin(){
  markSeen();
  if(!offline&&!pin){app.innerHTML=`<div class="wrap"><form id="lf" class="login"><h1>${t("staff")}</h1><label class="f">${t("pin")}<input id="pn" type="password" inputmode="numeric" autocomplete="current-password" required></label>${A.msg?`<div class="msg">${esc(A.msg)}</div>`:""}<button class="btn">${t("login")}</button></form></div>`;setTimeout(()=>$("#pn")?.focus());return}
  if(A.loaded!==A.date){loadAdmin();app.innerHTML=`<div class="wrap"><div class="empty">${t("loading")}</div></div>`;return}
+ if(onSet()){app.innerHTML=settingsHtml();return}
  const day=all.filter(b=>b.date===A.date&&(A.branch==="all"||b.branch===A.branch));
  const live=day.filter(b=>b.status!=="cancelled");
  const q=A.q.trim().toLowerCase();
@@ -435,12 +444,7 @@ function renderAdmin(){
  <div class="scroll"><table class="stack"><thead><tr><th>${t("time")}</th><th>${t("code")}</th><th>${t("name")}</th><th>${t("phone")}</th><th>${t("guests")}</th><th>${t("branch")}</th><th>${t("notes")}</th><th>${t("status")}</th></tr></thead><tbody>
  ${rows.map(b=>`<tr><td class="ltr"><b>${fmtT(b.time)}</b></td><td><span class="ltr">${esc(b.code)}</span>${addedAt(b)?`<small class="add">${t("added")} <bdi>${addedAt(b)}</bdi></small>`:""}</td><td>${esc(b.name)}</td><td class="ltr">${esc(b.phone)}</td><td>${b.guests}</td><td>${esc(bname(b.branch))}</td><td>${[t("seat")[b.seat]||"",esc(b.notes)].filter(Boolean).join(" · ")}</td><td><select data-st="${esc(b.code)}" class="s-${b.status}">${stOpt(b.status)}</select></td></tr>`).join("")}
  </tbody></table>${rows.length?"":`<div class="empty">${t("none")}</div>`}</div>`:""}
- <h2 style="margin-top:40px">${t("settings")}</h2>
- <div class="vset"><h3>${t("vH")}</h3><p>${t("vS")}</p><div class="vgrid">${SECS.map(k=>`<label class="sw"><input type="checkbox" data-sec="${k}"${shown(k)?" checked":""}${vBusy?" disabled":""}>${t("vK")[k]}</label>`).join("")}</div><small>${t("vN")}</small>${vMsg?`<div class="msg" role="status">${esc(vMsg)}</div>`:""}</div>
- <div class="fields" style="margin-bottom:22px;align-items:end"><label class="f">${t("stfL")}<input id="stf" type="text" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(A.staffDraft??A.staff)}"></label><div><button class="btn" id="savestf">${t("stfS")}</button></div><small class="full" style="color:var(--mute)">${t("stfH")}</small>${A.staffMsg?`<div class="msg full" style="margin:0">${esc(A.staffMsg)}</div>`:""}</div>
- <div class="fields" style="margin-bottom:14px">${["ar","en","ur"].map(l=>`<label class="f">${t("rest")} (${l})<input data-rn="${l}" value="${esc(cfg.name[l]||"")}"></label>`).join("")}<label class="f">${t("slot")}<select id="stp">${[15,30,60].map(n=>`<option${+cfg.step===n?" selected":""}>${n}</option>`).join("")}</select></label><label class="f">${t("dur")}<select id="dur">${[60,90,120,150,180].map(n=>`<option${(+cfg.dur||90)===n?" selected":""}>${n}</option>`).join("")}</select></label></div>
- <div id="brs">${cfg.branches.map((b,i)=>`<div class="br" data-i="${i}"><label class="f">${t("nameAr")}<input data-k="ar" value="${esc(b.name.ar)}"></label><label class="f">${t("nameEn")}<input data-k="en" value="${esc(b.name.en)}"></label><label class="f">${t("nameUr")}<input data-k="ur" value="${esc(b.name.ur)}"></label><label class="f">${t("addr")} (ar)<input data-k="aar" value="${esc(b.addr?.ar)}"></label><label class="f">${t("addr")} (en)<input data-k="aen" value="${esc(b.addr?.en)}"></label><label class="f">${t("addr")} (ur)<input data-k="aur" value="${esc(b.addr?.ur)}"></label><div class="days">${[0,1,2,3,4,5,6].map(d=>{const h=b.hours?.[d]||{open:b.open,close:b.close};return`<div class="dh"><b>${new Date(2024,8,1+d).toLocaleDateString(LOC[lang],{weekday:"long"})}</b><label class="f">${t("open")}<input data-k="o${d}" type="time" value="${esc(h.open)}"></label><label class="f">${t("close")}<input data-k="c${d}" type="time" value="${esc(h.close)}"></label></div>`}).join("")}</div><label class="f">${t("cap")} — ${t("seat").indoor}<input data-k="capi" type="number" min="0" value="${capOf(b,"indoor")}"></label><label class="f">${t("cap")} — ${t("seat").outdoor}<input data-k="capo" type="number" min="0" value="${capOf(b,"outdoor")}"></label><button class="btn ghost sm" data-del="${i}">${t("del")}</button></div>`).join("")}</div>
- <p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="addb">${t("add")}</button><button class="btn" id="savec">${t("save")}</button></p>${A.msg?`<div class="msg">${esc(A.msg)}</div>`:""}</div>`}`;
+ ${A.msg?`<div class="msg">${esc(A.msg)}</div>`:""}</div>`}`;
  if(A.tab==="chat")afterChat();
 }
 /* Saves on top of the newest stored settings, so half-typed fields below are neither saved nor lost. */
@@ -473,7 +477,7 @@ function afterChat(){const m=$("#msgs");if(m&&C.stick)m.scrollTop=m.scrollHeight
 function markSeen(){const c=A.tab==="chat"&&C.list.find(x=>x.phone===C.sel);if(c){const li=lastIn(c);if(li>(seen[c.phone]||"")){seen[c.phone]=li;try{localStorage.setItem("shahan-seen",JSON.stringify(seen))}catch(e){}}}}
 async function loadChats(){if(!pin&&!offline)return;try{const r=await get({a:"chats",pin});if(r.ok){C.list=r.chats||[];C.loaded=true;
   const li=C.list.map(lastIn).sort().pop()||"";if(C.lastIn&&li>C.lastIn&&shown("chat"))beep();C.lastIn=li}else if(r.err==="pin"){logout(t("badPin"));return}}catch(e){}
- if(view()==="admin"&&A.tab==="chat"){C.focus=document.activeElement?.id==="rt";render()}else if(view()==="admin")shell()}
+ if(view()==="admin"&&A.tab==="chat"&&!onSet()){C.focus=document.activeElement?.id==="rt";render()}else if(view()==="admin")shell()}
 async function sendReply(){const c=C.list.find(x=>x.phone===C.sel);const text=($("#rt")?.value||"").trim();if(!c||!text||C.busy)return;
  C.busy=true;C.msg="";C.draft=text;render();
  try{const b=c.bookings[c.bookings.length-1];const r=await post({a:"reply",pin,phone:c.phone,text,code:b?b.code:""});
@@ -486,7 +490,7 @@ async function setStatus(code,st){A.msg="";saving++;mut++;try{const r=await post
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;
  if(x.dataset.l){lang=x.dataset.l;try{localStorage.setItem("rsv-lang",lang)}catch(_){}keep();return render()}
- if(x.dataset.v){location.hash=x.dataset.v==="dashboard"?"dashboard":"book";return}
+ if(x.dataset.v){A.msg=A.staffMsg=vMsg="";location.hash=x.dataset.v;return}
  if(x.dataset.br){keep();S.branch=x.dataset.br;S.done=null;return render()}
  if(x.dataset.d){keep();S.date=x.dataset.d;S.done=null;return render()}
  if(x.dataset.g){keep();S.guests=Math.min(30,Math.max(1,S.guests+ +x.dataset.g));return render()}
@@ -567,7 +571,7 @@ const norm=d=>({hide:Array.isArray(d.hide)?d.hide.filter(k=>SECS.includes(k)):[]
  if(mine.length)try{const r=await get({a:"mine",codes:mine.map(m=>m.code+":"+m.token).join(",")});if(r.ok){const st=Object.fromEntries(r.items.map(i=>[i.code,i.status]));mine=mine.filter(m=>st[m.code]).map(m=>({...m,status:st[m.code]}));store.set(mine);if(view()==="book")render()}}catch(e){}
  setInterval(()=>{if(view()==="admin"&&(pin||offline)){loadSoon();loadChats()}},20000);
  setInterval(pollList,3000);document.addEventListener("visibilitychange",pollList);
- setInterval(()=>{if(document.hidden)return;if(view()==="admin"&&(pin||offline)&&A.tab!=="chat"&&!saving&&!editing())loadAdmin();else if(view()==="book"&&S.branch)loadAvail(S.branch,S.date,true)},60000);
+ setInterval(()=>{if(document.hidden)return;if(view()==="admin"&&(pin||offline)&&A.tab!=="chat"&&!onSet()&&!saving&&!editing())loadAdmin();else if(view()==="book"&&S.branch)loadAvail(S.branch,S.date,true)},60000);
 })();
 }
 </script>
